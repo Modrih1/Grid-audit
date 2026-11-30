@@ -1,0 +1,253 @@
+/* ==========================================================================
+   Vertical Rhythm Grid Protocol (VRGP v1.0) — Core Stylesheet
+   Two-tier architecture:
+     1) Atom (--vr-u = 0.25rem = 4px @ 100% browser root)
+     2) Rhythm Cell (--vr-step = --vr-u * --vr-mult = 8/12/16/24/28/32px)
+   ========================================================================== */
+
+@layer vr-tokens, vr-base, vr-layout, vr-utilities;
+
+@layer vr-tokens {
+  :root {
+    /* Tier 1: Base Quantum (4px at default 16px root; scales with OS text zoom).
+       Escape hatch: if integrating into a legacy theme with `html { font-size: 62.5%; }`,
+       override `--vr-u: 4px;` in your project stylesheet. */
+    --vr-u: 0.25rem;
+
+    /* Tier 2: Rhythm Cell multiplier (default 4 -> 16px cell) */
+    --vr-mult: 4;
+    --vr-step: calc(var(--vr-u) * var(--vr-mult));
+
+    /* Horizontal Grid Companion Tokens (matches 4-col Figma layout) */
+    --vr-cols: 4;
+    --vr-gutter: var(--vr-32);
+    --vr-pad-x: var(--vr-32);
+    --vr-max-w: 90rem; /* 1440px */
+
+    /* Hairline color for zero-footprint borders */
+    --vr-rule-color: rgba(18, 18, 18, 0.12);
+
+    /* Atom Scale Tokens (4px .. 512px) */
+    --vr-4: calc(var(--vr-u) * 1);
+    --vr-8: calc(var(--vr-u) * 2);
+    --vr-12: calc(var(--vr-u) * 3);
+    --vr-16: calc(var(--vr-u) * 4);
+    --vr-20: calc(var(--vr-u) * 5);
+    --vr-24: calc(var(--vr-u) * 6);
+    --vr-28: calc(var(--vr-u) * 7);
+    --vr-32: calc(var(--vr-u) * 8);
+    --vr-36: calc(var(--vr-u) * 9);
+    --vr-40: calc(var(--vr-u) * 10);
+    --vr-44: calc(var(--vr-u) * 11);
+    --vr-48: calc(var(--vr-u) * 12);
+    --vr-56: calc(var(--vr-u) * 14);
+    --vr-64: calc(var(--vr-u) * 16);
+    --vr-72: calc(var(--vr-u) * 18);
+    --vr-80: calc(var(--vr-u) * 20);
+    --vr-88: calc(var(--vr-u) * 22);
+    --vr-96: calc(var(--vr-u) * 24);
+    --vr-112: calc(var(--vr-u) * 28);
+    --vr-128: calc(var(--vr-u) * 32);
+    --vr-144: calc(var(--vr-u) * 36);
+    --vr-160: calc(var(--vr-u) * 40);
+    --vr-176: calc(var(--vr-u) * 44);
+    --vr-192: calc(var(--vr-u) * 48);
+    --vr-208: calc(var(--vr-u) * 52);
+    --vr-224: calc(var(--vr-u) * 56);
+    --vr-240: calc(var(--vr-u) * 60);
+    --vr-256: calc(var(--vr-u) * 64);
+    --vr-288: calc(var(--vr-u) * 72);
+    --vr-320: calc(var(--vr-u) * 80);
+    --vr-352: calc(var(--vr-u) * 88);
+    --vr-384: calc(var(--vr-u) * 96);
+    --vr-416: calc(var(--vr-u) * 104);
+    --vr-448: calc(var(--vr-u) * 112);
+    --vr-480: calc(var(--vr-u) * 120);
+    --vr-512: calc(var(--vr-u) * 128);
+
+    /* Cell-Relative Tokens (--vr-cK = K * --vr-step) */
+    --vr-c1: calc(var(--vr-step) * 1);
+    --vr-c2: calc(var(--vr-step) * 2);
+    --vr-c3: calc(var(--vr-step) * 3);
+    --vr-c4: calc(var(--vr-step) * 4);
+    --vr-c5: calc(var(--vr-step) * 5);
+    --vr-c6: calc(var(--vr-step) * 6);
+    --vr-c7: calc(var(--vr-step) * 7);
+    --vr-c8: calc(var(--vr-step) * 8);
+    --vr-c9: calc(var(--vr-step) * 9);
+    --vr-c10: calc(var(--vr-step) * 10);
+    --vr-c12: calc(var(--vr-step) * 12);
+    --vr-c14: calc(var(--vr-step) * 14);
+    --vr-c16: calc(var(--vr-step) * 16);
+    --vr-c18: calc(var(--vr-step) * 18);
+    --vr-c20: calc(var(--vr-step) * 20);
+    --vr-c24: calc(var(--vr-step) * 24);
+    --vr-c28: calc(var(--vr-step) * 28);
+    --vr-c32: calc(var(--vr-step) * 32);
+
+    /* Typography Grid-Locked Line-Height Tokens */
+    --vr-lh-16: var(--vr-16);
+    --vr-lh-20: var(--vr-20);
+    --vr-lh-24: var(--vr-24);
+    --vr-lh-32: var(--vr-32);
+    --vr-lh-48: var(--vr-48);
+    --vr-lh-64: var(--vr-64);
+    --vr-lh-80: var(--vr-80);
+  }
+
+  /* Rhythm Presets */
+  :root[data-vr-preset="8"] { --vr-mult: 2; }
+  :root[data-vr-preset="12"] { --vr-mult: 3; }
+  :root[data-vr-preset="16"] { --vr-mult: 4; }
+  :root[data-vr-preset="24"] { --vr-mult: 6; }
+  :root[data-vr-preset="28"] { --vr-mult: 7; }
+  :root[data-vr-preset="32"] { --vr-mult: 8; }
+
+  @media (max-width: 1024px) {
+    :root {
+      --vr-cols: 2;
+      --vr-pad-x: var(--vr-24);
+      --vr-gutter: var(--vr-24);
+    }
+  }
+
+  @media (max-width: 640px) {
+    :root {
+      --vr-cols: 1;
+      --vr-pad-x: var(--vr-16);
+      --vr-gutter: var(--vr-16);
+    }
+  }
+}
+
+@layer vr-base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  /* Eliminate 4px inline descender gap under replaced elements */
+  :where(img, svg, video, canvas, picture) {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  /* Prevent default browser margins from causing collapse drift */
+  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, blockquote) {
+    margin: 0;
+  }
+
+  :where(h1, h2, h3, h4) {
+    text-wrap: balance;
+  }
+
+  :where(p) {
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+}
+
+@layer vr-layout {
+  .vr-shell {
+    inline-size: 100%;
+    max-inline-size: var(--vr-max-w);
+    margin-inline: auto;
+    padding-inline: var(--vr-pad-x);
+  }
+
+  .vr-section {
+    padding-block: var(--vr-section-py, var(--vr-c4));
+  }
+
+  .vr-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--vr-cols), minmax(0, 1fr));
+    column-gap: var(--vr-gutter);
+    row-gap: var(--vr-row-gap, var(--vr-c2));
+    align-items: start;
+  }
+
+  /* Subgrid card alignment with same-cascade explicit fallback */
+  .vr-card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-rows: subgrid;
+  }
+
+  /* Fluid media snapped to nearest rhythm cell via container query + CSS round() */
+  .vr-media-wrap {
+    container-type: inline-size;
+    inline-size: 100%;
+  }
+
+  .vr-media {
+    inline-size: 100%;
+    aspect-ratio: var(--vr-aspect, 4 / 3);
+    object-fit: cover;
+  }
+
+  @supports (block-size: round(nearest, 10cqi, 16px)) {
+    .vr-media {
+      aspect-ratio: auto;
+      block-size: max(
+        var(--vr-step),
+        round(nearest, calc(100cqi * var(--vr-ratio, 0.75)), var(--vr-step))
+      );
+    }
+  }
+
+  /* Hybrid snap: progressive pure CSS calc-size() + JS fallback for Safari/Firefox */
+  [data-vr-snap] {
+    box-sizing: border-box;
+    block-size: auto;
+    block-size: calc-size(auto, round(up, size, var(--vr-step)));
+  }
+
+  [data-vr-snap="atom"] {
+    block-size: auto;
+    block-size: calc-size(auto, round(up, size, var(--vr-u)));
+  }
+
+  /* Zero-footprint hairlines (prevent cumulative +1px border drift) */
+  .vr-rule-top {
+    box-shadow: inset 0 1px 0 0 var(--vr-rule-color);
+  }
+
+  .vr-rule-bottom {
+    box-shadow: inset 0 -1px 0 0 var(--vr-rule-color);
+  }
+
+  .vr-rule-box {
+    box-shadow: inset 0 0 0 1px var(--vr-rule-color);
+  }
+
+  /* Use when the element already carries a drop shadow */
+  .vr-rule-top-abs {
+    position: relative;
+  }
+
+  .vr-rule-top-abs::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 1px;
+    background: var(--vr-rule-color);
+    pointer-events: none;
+  }
+}
+
+@layer vr-utilities {
+  .vr-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--vr-gap, var(--vr-step));
+  }
+
+  .vr-min-cells {
+    min-block-size: calc(var(--vr-step) * var(--vr-cells, 4));
+  }
+
+  .vr-bleed-reset {
+    margin-block: 0;
+  }
+}

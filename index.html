@@ -1,0 +1,3274 @@
+<!doctype html>
+<html lang="en" data-vr-preset="16">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="text-scale" content="scale">
+  <title>VR Grid Studio — Vertical Rhythm System</title>
+  <link rel="stylesheet" href="./vr-grid.css">
+  <style>
+    :root {
+      --studio-bg: #121318;
+      --studio-bar: #17181d;
+      --studio-bar-2: #1d1f26;
+      --studio-border: #2a2c34;
+      --studio-text: #f3f4f6;
+      --studio-muted: #9ca3af;
+      --studio-btn: #23252d;
+      --studio-btn-hover: #2f323d;
+      --studio-purple: #8b5cf6;
+      --studio-purple-soft: rgba(139, 92, 246, 0.16);
+      --pasteboard-bg: #d4d6dc;
+      --grid-opacity: 0.24;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-block-size: 100%;
+      background: var(--studio-bg);
+      color: var(--studio-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* ── Studio Chrome (Topbar) ── */
+    .studio-shell {
+      display: flex;
+      flex-direction: column;
+      min-block-size: 100dvh;
+    }
+
+    .studio-bar {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 8px 14px;
+      background: var(--studio-bar);
+      box-shadow: inset 0 -1px 0 0 var(--studio-border);
+      font-size: 12px;
+    }
+
+    .studio-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .studio-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding-inline-end: 10px;
+      margin-inline-end: 4px;
+      box-shadow: inset -1px 0 0 0 var(--studio-border);
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--studio-purple);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.24);
+    }
+
+    .lbl {
+      font-size: 11px;
+      color: var(--studio-muted);
+      white-space: nowrap;
+    }
+
+    .studio-select,
+    .studio-input,
+    .studio-btn {
+      block-size: 30px;
+      background: var(--studio-btn);
+      color: var(--studio-text);
+      border: 1px solid var(--studio-border);
+      border-radius: 6px;
+      padding: 0 9px;
+      font: 500 12px/1 inherit;
+      outline: none;
+    }
+
+    .studio-select,
+    .studio-btn {
+      cursor: pointer;
+    }
+
+    .studio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .studio-btn:hover,
+    .studio-select:hover {
+      background: var(--studio-btn-hover);
+    }
+
+    .studio-btn:focus-visible,
+    .studio-select:focus-visible,
+    .studio-input:focus-visible {
+      outline: 2px solid var(--studio-purple);
+      outline-offset: 1px;
+    }
+
+    .studio-btn.is-active,
+    .studio-btn[aria-pressed="true"] {
+      background: #332752;
+      border-color: var(--studio-purple);
+      color: #ffffff;
+    }
+
+    .studio-btn.is-primary {
+      background: #f3f4f6;
+      color: #111111;
+      border-color: #f3f4f6;
+      font-weight: 600;
+    }
+
+    .studio-btn.is-primary:hover {
+      background: #ffffff;
+    }
+
+    .seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      background: #101116;
+      border: 1px solid var(--studio-border);
+      border-radius: 7px;
+    }
+
+    .seg .studio-btn {
+      block-size: 24px;
+      border: 0;
+      background: transparent;
+      color: var(--studio-muted);
+      padding: 0 8px;
+      border-radius: 5px;
+    }
+
+    .seg .studio-btn[aria-pressed="true"],
+    .seg .studio-btn.is-active {
+      background: #2b2e3a;
+      color: #ffffff;
+    }
+
+    .audit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      block-size: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      background: #101116;
+      border: 1px solid var(--studio-border);
+      font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+    }
+
+    .audit-pill.is-ok {
+      color: #34d399;
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .audit-pill.is-bad {
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.45);
+      background: rgba(127, 29, 29, 0.24);
+    }
+
+    .range-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 6px;
+    }
+
+    .range-wrap input[type="range"] {
+      inline-size: 68px;
+      accent-color: var(--studio-purple);
+      cursor: pointer;
+    }
+
+    /* ── Site Overlay Sub-bar ── */
+    .site-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      padding: 8px 14px;
+      background: var(--studio-bar-2);
+      box-shadow: inset 0 -1px 0 0 var(--studio-border);
+      font-size: 12px;
+    }
+
+    .site-subbar .studio-input {
+      min-inline-size: 260px;
+      flex: 1 1 260px;
+      max-inline-size: 460px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+
+    .site-audit-note {
+      font-size: 11px;
+      color: var(--studio-muted);
+    }
+
+    /* ── Pasteboard Stage ── */
+    .pasteboard {
+      flex: 1;
+      overflow: auto;
+      background: var(--pasteboard-bg);
+      padding: 24px 20px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .pasteboard.is-site-mode {
+      background: #1b1d24;
+      padding: 16px;
+    }
+
+    .artboard-wrap {
+      inline-size: 100%;
+      max-inline-size: 1440px;
+      transition: max-inline-size 0.2s ease;
+    }
+
+    .artboard-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 8px;
+      color: #4b5563;
+      font: 500 12px/16px ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .artboard-meta .badge-tag {
+      background: rgba(17, 24, 39, 0.08);
+      color: #1f2937;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* ── Live Artboard Canvas (100% Grid-Aligned) ── */
+    #vr-canvas {
+      position: relative;
+      inline-size: 100%;
+      background: #ffffff;
+      color: #121212;
+      box-shadow: 0 24px 64px rgba(15, 16, 20, 0.22);
+      overflow: hidden;
+    }
+
+    .vr-overlay-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    .vr-overlay-cols {
+      position: absolute;
+      inset: 0;
+      padding-inline: var(--vr-pad-x);
+      display: grid;
+      grid-template-columns: repeat(var(--vr-cols), minmax(0, 1fr));
+      column-gap: var(--vr-gutter);
+    }
+
+    .vr-overlay-col {
+      background: rgba(139, 92, 246, calc(var(--grid-opacity) * 0.28));
+      block-size: 100%;
+    }
+
+    .vr-overlay-grid-r {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to bottom, rgba(139, 92, 246, var(--grid-opacity)) 1px, transparent 1px),
+        linear-gradient(to right, rgba(139, 92, 246, calc(var(--grid-opacity) * 0.7)) 1px, transparent 1px);
+      background-size: var(--vr-step) var(--vr-step);
+      background-position: 0 var(--grid-offset-y, 0px);
+    }
+
+    .vr-overlay-grid-atom {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to bottom, rgba(139, 92, 246, calc(var(--grid-opacity) * 0.35)) 1px, transparent 1px),
+        linear-gradient(to right, rgba(139, 92, 246, calc(var(--grid-opacity) * 0.35)) 1px, transparent 1px);
+      background-size: var(--vr-u) var(--vr-u);
+      background-position: 0 var(--grid-offset-y, 0px);
+    }
+
+    .vr-overlay-audit {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* ── Playground Sections inside #vr-canvas ── */
+    .c-pad {
+      padding-inline: var(--vr-pad-x);
+    }
+
+    /* Section 1: Header & Hero (exsample 2.png aesthetic) */
+    .c-header {
+      padding-block: var(--vr-c1);
+    }
+
+    .c-header-grid {
+      display: grid;
+      grid-template-columns: repeat(var(--vr-cols), minmax(0, 1fr));
+      column-gap: var(--vr-gutter);
+      row-gap: var(--vr-c1);
+      align-items: start;
+    }
+
+    .c-brand {
+      grid-column: 1;
+      display: flex;
+      flex-direction: column;
+      font-size: 1.5rem;
+      line-height: var(--vr-c2);
+      letter-spacing: -0.03em;
+      font-weight: 500;
+      color: #121212;
+    }
+
+    .c-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--vr-24);
+      align-items: center;
+      min-block-size: var(--vr-c2);
+      font-size: 0.75rem;
+      line-height: var(--vr-c1);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #121212;
+    }
+
+    .c-nav-col {
+      grid-column: span 1;
+    }
+
+    .c-lang-col {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .c-lang-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--vr-12);
+      padding-inline: var(--vr-12);
+      min-block-size: var(--vr-c2);
+      background: #f4f5f6;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      line-height: var(--vr-c1);
+      font-weight: 600;
+    }
+
+    .c-lang-muted {
+      color: #767676;
+      font-weight: 400;
+    }
+
+    .c-hero {
+      padding-block: var(--vr-c3);
+    }
+
+    .c-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(var(--vr-cols), minmax(0, 1fr));
+      column-gap: var(--vr-gutter);
+      row-gap: var(--vr-c2);
+      align-items: start;
+    }
+
+    .c-hero-left {
+      grid-column: span 2;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--vr-16);
+      min-inline-size: 0;
+    }
+
+    .c-avatar {
+      flex: 0 0 auto;
+      inline-size: var(--vr-c3);
+      block-size: var(--vr-c3);
+      border-radius: 10px;
+      background: linear-gradient(135deg, #d6d3d1 0%, #a8a29e 100%);
+      display: grid;
+      place-items: center;
+      color: #1c1917;
+      font: 600 0.875rem/1 inherit;
+    }
+
+    .c-hero-bio {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      font-size: 1.125rem;
+      line-height: var(--vr-c2);
+      letter-spacing: -0.02em;
+      color: #121212;
+    }
+
+    .c-hero-right {
+      grid-column: -2 / -1;
+      font-size: 0.875rem;
+      line-height: var(--vr-c1);
+      color: #4b5563;
+      justify-self: end;
+    }
+
+    /* Section 2: Interactive Text Growth Block (4px -> 512px+) */
+    .c-section {
+      padding-block: var(--vr-c3);
+    }
+
+    .c-section-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--vr-c1);
+      margin-block-end: var(--vr-c2);
+    }
+
+    .c-kicker {
+      font-size: 0.75rem;
+      line-height: var(--vr-c1);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+      font-weight: 600;
+    }
+
+    .c-subhead {
+      font-size: 1.5rem;
+      line-height: var(--vr-c2);
+      letter-spacing: -0.025em;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    .growth-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--vr-8);
+      padding: var(--vr-c1);
+      background: #f8fafc;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+      border-radius: 6px;
+      margin-block-end: var(--vr-c2);
+    }
+
+    .c-mini-btn {
+      min-block-size: var(--vr-c2);
+      padding-inline: var(--vr-12);
+      border-radius: 4px;
+      border: 0;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.14);
+      background: #ffffff;
+      color: #111827;
+      font: 500 12px/1 inherit;
+      cursor: pointer;
+    }
+
+    .c-mini-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .c-mini-btn.is-on {
+      background: #7c3aed;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .growth-status {
+      margin-inline-start: auto;
+      padding-inline: var(--vr-12);
+      min-block-size: var(--vr-c2);
+      display: inline-flex;
+      align-items: center;
+      border-radius: 4px;
+      font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .growth-status.is-drift {
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .growth-stage {
+      display: grid;
+      grid-template-columns: var(--vr-48) minmax(0, 1fr);
+      column-gap: var(--vr-16);
+      align-items: start;
+    }
+
+    .growth-ruler {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      overflow: hidden;
+      font: 500 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #7c3aed;
+      user-select: none;
+    }
+
+    .ruler-tick {
+      inline-size: 100%;
+      block-size: var(--vr-step);
+      box-shadow: inset 0 -1px 0 0 rgba(124, 58, 237, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-inline-end: 6px;
+    }
+
+    .growth-box {
+      padding: var(--vr-c1);
+      background: #faf5ff;
+      box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.28);
+      border-radius: 4px;
+      font-size: 1rem;
+      line-height: 24px;
+      color: #111827;
+      outline: none;
+      min-block-size: var(--vr-c3);
+    }
+
+    .growth-box:focus {
+      box-shadow: inset 0 0 0 2px #7c3aed;
+    }
+
+    /* Section 3: Discrete Scale (4px -> 512px) */
+    .scale-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--vr-c1);
+    }
+
+    .scale-row {
+      display: grid;
+      grid-template-columns: 92px 64px 76px 76px minmax(0, 1fr);
+      align-items: center;
+      column-gap: var(--vr-12);
+      min-block-size: var(--vr-c2);
+      padding-inline: var(--vr-12);
+      border-radius: 4px;
+      background: #f9fafb;
+      cursor: pointer;
+      font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #374151;
+    }
+
+    .scale-row:hover {
+      background: #f3e8ff;
+    }
+
+    .scale-token {
+      font-weight: 700;
+      color: #5b21b6;
+    }
+
+    .scale-bar-track {
+      inline-size: 100%;
+      block-size: var(--vr-8);
+      background: rgba(139, 92, 246, 0.12);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .scale-bar-fill {
+      block-size: 100%;
+      background: linear-gradient(90deg, #8b5cf6, #6d28d9);
+      border-radius: 2px;
+    }
+
+    /* Section 4: Editorial Cases + Fluid Media (exsample 1.png) */
+    .cases-head {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--vr-gutter);
+      align-items: start;
+      margin-block-end: var(--vr-c2);
+    }
+
+    .cases-title {
+      font-size: clamp(2rem, 4vw, 4rem);
+      line-height: var(--vr-c4);
+      letter-spacing: -0.03em;
+      font-weight: 400;
+      color: #000000;
+      min-block-size: var(--vr-c5);
+    }
+
+    .cases-view-all {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-size: clamp(2rem, 4vw, 4rem);
+      line-height: var(--vr-c4);
+      letter-spacing: -0.03em;
+      color: #a3a3a3;
+      min-block-size: var(--vr-c5);
+    }
+
+    .case-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--vr-c1);
+      min-inline-size: 0;
+    }
+
+    .case-media-frame {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #f4f4f5;
+    }
+
+    .case-media-art {
+      inline-size: 100%;
+      --vr-ratio: 0.6875;
+      --vr-aspect: 16 / 11;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--vr-c1);
+    }
+
+    .case-media-art.art-1 { background: linear-gradient(155deg, #f3f4f6 0%, #e5e7eb 100%); }
+    .case-media-art.art-2 { background: linear-gradient(155deg, #27201c 0%, #574234 100%); color: #fff; }
+    .case-media-art.art-3 { background: linear-gradient(155deg, #eceef2 0%, #d8dce3 100%); }
+    .case-media-art.art-4 { background: linear-gradient(155deg, #18181b 0%, #3f3f46 100%); color: #fff; }
+
+    .case-media-badge {
+      position: absolute;
+      inset-block-end: 8px;
+      inset-inline-start: 8px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: rgba(15, 16, 20, 0.82);
+      color: #a7f3d0;
+      font: 600 10px/14px ui-monospace, SFMono-Regular, Menlo, monospace;
+      pointer-events: none;
+    }
+
+    .case-media-badge.is-drift {
+      background: rgba(185, 28, 28, 0.92);
+      color: #ffffff;
+    }
+
+    .case-caption {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .case-name {
+      font-size: 0.875rem;
+      line-height: var(--vr-c1);
+      font-weight: 500;
+      color: #111827;
+    }
+
+    .case-meta {
+      font-size: 0.75rem;
+      line-height: var(--vr-c1);
+      color: #6b7280;
+    }
+
+    /* Section 5: Drift Lab */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--vr-c1);
+    }
+
+    .lab-toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--vr-12);
+      padding: var(--vr-c1);
+      border-radius: 6px;
+      background: #f8fafc;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.1);
+      cursor: pointer;
+      min-block-size: var(--vr-c4);
+    }
+
+    .lab-toggle input {
+      margin-block-start: 2px;
+      accent-color: #dc2626;
+      inline-size: 16px;
+      block-size: 16px;
+      cursor: pointer;
+    }
+
+    .lab-title {
+      display: block;
+      font-size: 0.875rem;
+      line-height: var(--vr-c1);
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .lab-desc {
+      display: block;
+      font-size: 0.75rem;
+      line-height: var(--vr-c1);
+      color: #6b7280;
+    }
+
+    /* ── Intentional Drift Lab Mutations ── */
+    .vr-snap-disabled {
+      block-size: auto !important;
+      min-block-size: 0 !important;
+    }
+
+    #vr-canvas.drift-borders .vr-drift-border-target {
+      box-shadow: none !important;
+      border-top: 1px solid #d4d4d8 !important;
+    }
+
+    #vr-canvas.drift-lh .c-hero-bio {
+      font-size: 15px !important;
+      line-height: 1.45 !important;
+    }
+
+    #vr-canvas.drift-aspect .case-media-art {
+      aspect-ratio: 17 / 11 !important;
+      block-size: auto !important;
+    }
+
+    /* ── Mode 2: Site Overlay Stage ── */
+    .site-stage-wrap {
+      display: none;
+      position: relative;
+      inline-size: 100%;
+      max-inline-size: 1440px;
+      block-size: calc(100dvh - 128px);
+      min-block-size: 540px;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+    }
+
+    .site-stage-wrap.is-visible {
+      display: block;
+    }
+
+    #site-frame {
+      inline-size: 100%;
+      block-size: 100%;
+      border: 0;
+      display: block;
+      background: #ffffff;
+    }
+
+    /* ── Inspector Tooltip & Highlight ── */
+    .inspector-box {
+      position: absolute;
+      pointer-events: none;
+      border: 2px solid #7c3aed;
+      background: rgba(124, 58, 237, 0.08);
+      z-index: 45;
+      display: none;
+    }
+
+    .inspector-tip {
+      position: fixed;
+      z-index: 200;
+      pointer-events: none;
+      display: none;
+      max-inline-size: 320px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(15, 16, 20, 0.94);
+      color: #f9fafb;
+      font: 500 11px/16px ui-monospace, SFMono-Regular, Menlo, monospace;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(139, 92, 246, 0.5);
+    }
+
+    .studio-toast {
+      position: fixed;
+      inset-block-end: 18px;
+      inset-inline-start: 50%;
+      transform: translateX(-50%) translateY(12px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 8px 14px;
+      border-radius: 7px;
+      background: #111827;
+      color: #f9fafb;
+      font: 500 12px/16px inherit;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      border: 1px solid var(--studio-purple);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 300;
+    }
+
+    .studio-toast.is-shown {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── Responsive inside Artboard when Viewport is Tablet/Mobile ── */
+    .artboard-wrap[data-vp="768"] .c-hero-left {
+      grid-column: span 2;
+    }
+
+    .artboard-wrap[data-vp="390"] .c-hero-left,
+    .artboard-wrap[data-vp="390"] .c-hero-right,
+    .artboard-wrap[data-vp="390"] .c-brand,
+    .artboard-wrap[data-vp="390"] .c-nav-col,
+    .artboard-wrap[data-vp="390"] .c-lang-col {
+      grid-column: 1 / -1;
+      justify-self: start;
+      justify-content: flex-start;
+    }
+
+    .artboard-wrap[data-vp="390"] .cases-head {
+      grid-template-columns: 1fr;
+    }
+
+    .artboard-wrap[data-vp="390"] .scale-row {
+      grid-template-columns: 76px 56px 64px minmax(0, 1fr);
+    }
+
+    .artboard-wrap[data-vp="390"] .scale-row .scale-cells {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .c-hero-left { grid-column: 1 / -1; }
+      .c-hero-right { grid-column: 1 / -1; justify-self: start; }
+    }
+    /* ── Audit Notes Drawer (Theme Studio parity) ── */
+    .audit-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 18px;
+      block-size: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #f59e0b;
+      color: #111111;
+      font-size: 10px;
+      font-weight: 700;
+      margin-inline-start: 4px;
+    }
+    .audit-mode-badge[hidden] { display: none !important; }
+    .studio-workspace {
+      display: flex;
+      flex: 1 1 auto;
+      min-block-size: 0;
+      align-items: stretch;
+    }
+    .studio-workspace > .pasteboard {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+    .vr-audit-drawer {
+      flex: 0 0 360px;
+      inline-size: 360px;
+      block-size: calc(100dvh - 88px);
+      position: sticky;
+      inset-block-start: 88px;
+      z-index: 90;
+      background: #17181d;
+      color: #f3f4f6;
+      border-inline-start: 1px solid #2a2c34;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    .vr-audit-drawer[hidden] { display: none !important; }
+    .audit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #1d1f26;
+      border-bottom: 1px solid #2a2c34;
+    }
+    .audit-head-title { font-weight: 600; font-size: 13px; }
+    .audit-tools { display: flex; gap: 4px; }
+    .audit-tool-btn {
+      background: #23252d;
+      color: #d1d5db;
+      border: 1px solid #2a2c34;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font: 500 11px/1 inherit;
+      cursor: pointer;
+    }
+    .audit-tool-btn.active {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #111111;
+      font-weight: 600;
+    }
+    #btn-audit-notes.is-active {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #111111;
+      font-weight: 600;
+    }
+    .audit-copy-btn {
+      flex: 1;
+      justify-content: center;
+      background: #f59e0b !important;
+      border-color: #f59e0b !important;
+      color: #111111 !important;
+      font-weight: 600 !important;
+    }
+    .audit-composer-empty {
+      padding: 12px;
+      color: #9ca3af;
+      font-size: 11px;
+      line-height: 1.45;
+      border-bottom: 1px solid #2a2c34;
+    }
+    .audit-composer {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid #2a2c34;
+      background: #14151a;
+    }
+    .audit-composer[hidden] { display: none !important; }
+    .audit-target-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      background: #23252d;
+      padding: 4px 8px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .audit-kind-tag {
+      background: #f59e0b;
+      color: #111111;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+    .audit-target-sel {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #c4b5fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .audit-cat-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .audit-chip {
+      background: #23252d;
+      color: #d1d5db;
+      border: 1px solid #2a2c34;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .audit-chip.active {
+      background: #8b5cf6;
+      border-color: #8b5cf6;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .audit-textarea {
+      inline-size: 100%;
+      background: #1d1f26;
+      color: #f3f4f6;
+      border: 1px solid #2a2c34;
+      border-radius: 6px;
+      padding: 8px;
+      font: 400 12px/1.45 inherit;
+      resize: vertical;
+      outline: none;
+    }
+    .audit-textarea:focus { border-color: #8b5cf6; }
+    .audit-voice-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 6px;
+      font-size: 11px;
+      color: #fca5a5;
+    }
+    .audit-voice-bar[hidden] { display: none !important; }
+    .audit-voice-dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: auditVoicePulse 1s infinite;
+    }
+    @keyframes auditVoicePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+    .audit-voice-btn.is-recording {
+      background: #7f1d1d;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+    .audit-voice-lang {
+      block-size: 28px;
+      background: #23252d;
+      color: #d1d5db;
+      border: 1px solid #2a2c34;
+      border-radius: 6px;
+      padding: 0 6px;
+      font-size: 11px;
+    }
+    .audit-composer-acts {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .audit-filters {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid #2a2c34;
+      font-size: 11px;
+    }
+    .audit-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-block-size: 100px;
+    }
+    .audit-item {
+      background: #1d1f26;
+      border: 1px solid #2a2c34;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .audit-item.is-resolved { opacity: 0.55; }
+    .audit-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      color: #9ca3af;
+    }
+    .audit-item-cat {
+      background: #332752;
+      color: #c4b5fd;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .audit-item-text { font-size: 12px; line-height: 1.4; color: #f3f4f6; white-space: pre-wrap; }
+    .audit-item-acts { display: flex; gap: 6px; margin-top: 2px; }
+    .audit-item-acts button {
+      background: #23252d;
+      color: #d1d5db;
+      border: 1px solid #2a2c34;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .audit-foot {
+      padding: 10px 12px;
+      border-top: 1px solid #2a2c34;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #1d1f26;
+    }
+    .audit-foot-row { display: flex; gap: 6px; }
+    .audit-copy-btn { flex: 1; justify-content: center; }
+    .vr-audit-pins {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+    }
+    .vr-audit-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      inline-size: 22px;
+      block-size: 22px;
+      border-radius: 999px;
+      background: #f59e0b;
+      color: #111111;
+      border: 2px solid #ffffff;
+      font: 700 11px/18px inherit;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .vr-audit-pin.is-resolved { background: #10b981; color: #ffffff; }
+    .vr-prompt-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .vr-prompt-modal-backdrop[hidden] { display: none !important; }
+    .vr-prompt-modal {
+      inline-size: min(680px, 100%);
+      background: #17181d;
+      color: #f3f4f6;
+      border: 1px solid #2a2c34;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .vr-prompt-modal textarea {
+      inline-size: 100%;
+      min-block-size: 260px;
+      background: #121318;
+      color: #e5e7eb;
+      border: 1px solid #2a2c34;
+      border-radius: 6px;
+      padding: 10px;
+      font: 400 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Top Control Bar -->
+    <header class="studio-bar">
+      <div class="studio-group">
+        <div class="studio-brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>VR Grid Studio</span>
+        </div>
+
+        <div class="seg" role="group" aria-label="Workspace mode">
+          <button type="button" class="studio-btn is-active" data-mode="playground" aria-pressed="true">Playground</button>
+          <button type="button" class="studio-btn" data-mode="site" aria-pressed="false">Site View</button>
+        </div>
+
+        <label class="lbl" for="ctrl-preset">Cell R:</label>
+        <select id="ctrl-preset" class="studio-select" aria-label="Cell R">
+          <option value="8">8px (2u)</option>
+          <option value="12">12px (3u)</option>
+          <option value="16" selected>16px (4u)</option>
+          <option value="24">24px (6u)</option>
+          <option value="28">28px (7u)</option>
+          <option value="32">32px (8u)</option>
+        </select>
+
+        <label class="lbl" for="ctrl-cols">Cols:</label>
+        <select id="ctrl-cols" class="studio-select" aria-label="Columns">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4" selected>4</option>
+          <option value="6">6</option>
+          <option value="8">8</option>
+          <option value="12">12</option>
+        </select>
+
+        <label class="lbl" for="ctrl-gutter">Gutter:</label>
+        <select id="ctrl-gutter" class="studio-select" aria-label="Gutter">
+          <option value="16">16px</option>
+          <option value="24">24px</option>
+          <option value="32" selected>32px</option>
+          <option value="48">48px</option>
+        </select>
+
+        <div class="seg" role="group" aria-label="Base quantum unit">
+          <button type="button" class="studio-btn is-active" data-unit="0.25rem" aria-pressed="true">0.25rem</button>
+          <button type="button" class="studio-btn" data-unit="4px" aria-pressed="false">4px</button>
+        </div>
+      </div>
+
+      <div class="studio-group">
+        <div class="seg" role="group" aria-label="Viewport width">
+          <button type="button" class="studio-btn is-active" data-vp="1440" aria-pressed="true">1440px</button>
+          <button type="button" class="studio-btn" data-vp="1024" aria-pressed="false">1024px</button>
+          <button type="button" class="studio-btn" data-vp="768" aria-pressed="false">768px</button>
+          <button type="button" class="studio-btn" data-vp="390" aria-pressed="false">390px</button>
+          <button type="button" class="studio-btn" data-vp="100%" aria-pressed="false">100%</button>
+        </div>
+
+        <button type="button" class="studio-btn is-active" id="btn-grid" aria-pressed="true" title="Rhythm grid (Shift+G)"># Grid R</button>
+        <button type="button" class="studio-btn" id="btn-atom" aria-pressed="false" title="4px micro-grid">4px</button>
+        <button type="button" class="studio-btn is-active" id="btn-cols" aria-pressed="true" title="Grid columns">Cols</button>
+        <button type="button" class="studio-btn" id="btn-inspector" aria-pressed="false" title="Element inspector (Esc to exit)">🎯 Inspector</button>
+        <button type="button" class="studio-btn is-active" id="btn-audit" aria-pressed="true" title="Highlight off-grid blocks">Grid Audit</button>
+        <button type="button" class="studio-btn" id="btn-audit-notes" aria-pressed="false" title="Audit mode: pin & voice-annotate blocks + export AI prompt">📝 Audit <span class="audit-mode-badge" id="audit-notes-badge" hidden>0</span></button>
+
+        <div class="audit-pill is-ok" id="audit-pill">✓ 0 / ✗ 0</div>
+
+        <label class="range-wrap" title="Grid opacity">
+          <span class="lbl">Opacity</span>
+          <input type="range" id="ctrl-opacity" min="10" max="80" value="24">
+        </label>
+
+        <button type="button" class="studio-btn is-primary" id="btn-copy-css">Copy CSS</button>
+      </div>
+    </header>
+
+    <!-- URL & Site Controls Sub-bar -->
+    <div class="site-subbar" id="site-subbar">
+      <input type="text" id="site-url-input" class="studio-input" style="min-inline-size:260px;inline-size:clamp(260px,28vw,460px);" value="" placeholder="Paste any website URL (e.g. https://scarlat.site or aeyde.com)" aria-label="Website URL">
+      <button type="button" class="studio-btn is-primary" id="btn-load-site">Open</button>
+
+      <label class="range-wrap">
+        <span class="lbl">Offset Y: <strong id="site-offset-val">0px</strong></span>
+        <input type="range" id="ctrl-site-offset" min="0" max="64" value="0">
+      </label>
+
+      <button type="button" class="studio-btn" id="btn-audit-iframe">Audit DOM</button>
+      <button type="button" class="studio-btn" id="btn-auto-layout" aria-pressed="false" title="Automatically adapt page in iframe to the current vertical rhythm grid">⚡ Adapt to VR</button>
+      <button type="button" class="studio-btn" id="btn-copy-patch" hidden title="Copy generated VR CSS patch">📋 Copy VR Patch</button>
+      <a class="studio-btn" id="btn-open-server" href="http://127.0.0.1:8090/Vertical-rhytm/" hidden style="text-decoration:none;">🚀 Open via Server</a>
+      <span class="site-audit-note" id="site-audit-note">Paste any URL above to inspect and adapt it to the vertical rhythm grid.</span>
+    </div>
+
+    <!-- Main Workspace (Pasteboard + Docked Audit Sidebar) -->
+    <div class="studio-workspace">
+    <main class="pasteboard" id="pasteboard">
+      <!-- Mode 1: Interactive Playground Artboard -->
+      <div class="artboard-wrap" id="artboard-wrap" data-vp="1440">
+        <div class="artboard-meta">
+          <span id="artboard-label">1440w light · VR 16px · 4 cols · gutter 32px · 0.25rem</span>
+          <span class="badge-tag" id="snap-engine-label">Snap: calc-size() / Hybrid</span>
+        </div>
+
+        <div id="vr-canvas">
+          <!-- 1. Editorial Header & Hero -->
+          <header class="c-header c-pad" data-vr-audit data-vr-snap>
+            <div class="c-header-grid">
+              <div class="c-brand">
+                <span>Scarlat</span>
+                <span>Design-Engineering</span>
+              </div>
+              <nav class="c-nav c-nav-col" aria-label="Демо навігація">
+                <span>КЕЙСИ</span>
+                <span>КОНТАКТИ</span>
+                <span>ТЕМИ</span>
+              </nav>
+              <div class="c-lang-col">
+                <div class="c-lang-pill">
+                  <span>UA</span>
+                  <span class="c-lang-muted">EN</span>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <section class="c-hero c-pad" data-vr-audit>
+            <div class="c-hero-grid">
+              <div class="c-hero-left">
+                <div class="c-avatar" aria-hidden="true">DS</div>
+                <p class="c-hero-bio" id="hero-bio" data-vr-audit data-vr-snap>
+                  Designer &amp; AI Developer. I help brands upgrade their digital storefront: from custom editorial aesthetics tailored to your style — to rapid AI-powered launch.
+                </p>
+              </div>
+              <aside class="c-hero-right" data-vr-audit data-vr-snap>
+                — UX/UI design, E-commerce бренди, AI-розробка
+              </aside>
+            </div>
+          </section>
+
+          <!-- 2. Interactive Text Growth Block (4px -> 512px+) -->
+          <section class="c-section c-pad vr-rule-top vr-drift-border-target" data-vr-audit>
+            <div class="c-section-title-row" data-vr-snap>
+              <div>
+                <div class="c-kicker">01 / Динаміка тексту</div>
+                <h2 class="c-subhead">Блок росту по комірках (4px → 512px+)</h2>
+              </div>
+            </div>
+
+            <div class="growth-toolbar" data-vr-snap>
+              <button type="button" class="c-mini-btn" id="btn-add-line">+ Рядок</button>
+              <button type="button" class="c-mini-btn" id="btn-rem-line">- Рядок</button>
+              <button type="button" class="c-mini-btn" data-lh="16">LH 16px</button>
+              <button type="button" class="c-mini-btn is-on" data-lh="24">LH 24px</button>
+              <button type="button" class="c-mini-btn" data-lh="32">LH 32px</button>
+              <button type="button" class="c-mini-btn is-on" id="btn-toggle-growth-snap">data-vr-snap: ON</button>
+              <span class="growth-status" id="growth-status">Висота: 96px = 6R (24u) · ✓ В сітці</span>
+            </div>
+
+            <div class="growth-stage">
+              <div class="growth-ruler" id="growth-ruler" aria-hidden="true"></div>
+              <div id="growth-box" class="growth-box" contenteditable="true" data-vr-audit data-vr-snap>Редагуй цей текст або натискай «+ Рядок». Коли увімкнений data-vr-snap, навіть непарна кількість рядків із line-height 24px автоматично замикається в цілу кількість комірок R без жодного зсуву для блоків нижче.</div>
+            </div>
+          </section>
+
+          <!-- 3. Discrete Token Scale (4px -> 512px) -->
+          <section class="c-section c-pad vr-rule-top vr-drift-border-target" data-vr-audit>
+            <div class="c-section-title-row" data-vr-snap>
+              <div>
+                <div class="c-kicker">02 / Дискретна шкала</div>
+                <h2 class="c-subhead">Атомна та модульна лінійка (клік копіює токен)</h2>
+              </div>
+            </div>
+            <div class="scale-list" id="scale-list"></div>
+          </section>
+
+          <!-- 4. Editorial Cases + Fluid Media (cqi + round()) -->
+          <section class="c-section c-pad vr-rule-top vr-drift-border-target" data-vr-audit>
+            <div class="cases-head" data-vr-audit data-vr-snap>
+              <h2 class="cases-title">Кейси</h2>
+              <div class="cases-view-all">
+                <span>View all</span>
+                <span aria-hidden="true">→</span>
+              </div>
+            </div>
+
+            <div class="vr-grid" id="cases-grid">
+              <article class="case-card" data-vr-audit data-vr-snap>
+                <div class="vr-media-wrap case-media-frame">
+                  <div class="vr-media case-media-art art-1" data-vr-audit>
+                    <svg width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+                      <rect x="18" y="6" width="36" height="60" rx="8" stroke="#18181b" stroke-width="2"/>
+                      <circle cx="36" cy="30" r="10" stroke="#7c3aed" stroke-width="2"/>
+                    </svg>
+                    <span class="case-media-badge" data-media-badge></span>
+                  </div>
+                </div>
+                <div class="case-caption" data-vr-audit data-vr-snap>
+                  <span class="case-name">Stellarb Eyewear</span>
+                  <span class="case-meta">e-commerce, ux-ui design</span>
+                </div>
+              </article>
+
+              <article class="case-card" data-vr-audit data-vr-snap>
+                <div class="vr-media-wrap case-media-frame">
+                  <div class="vr-media case-media-art art-2" data-vr-audit>
+                    <svg width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+                      <rect x="18" y="6" width="36" height="60" rx="8" stroke="#f5f5f4" stroke-width="2"/>
+                      <path d="M26 42 C26 32, 46 32, 46 42" stroke="#d6d3d1" stroke-width="2"/>
+                    </svg>
+                    <span class="case-media-badge" data-media-badge></span>
+                  </div>
+                </div>
+                <div class="case-caption" data-vr-audit data-vr-snap>
+                  <span class="case-name">Promuse</span>
+                  <span class="case-meta">e-commerce, ux-ui design</span>
+                </div>
+              </article>
+
+              <article class="case-card" data-vr-audit data-vr-snap>
+                <div class="vr-media-wrap case-media-frame">
+                  <div class="vr-media case-media-art art-3" data-vr-audit>
+                    <svg width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+                      <rect x="14" y="14" width="44" height="44" rx="4" stroke="#18181b" stroke-width="2"/>
+                      <line x1="14" y1="36" x2="58" y2="36" stroke="#18181b" stroke-width="1.5"/>
+                    </svg>
+                    <span class="case-media-badge" data-media-badge></span>
+                  </div>
+                </div>
+                <div class="case-caption" data-vr-audit data-vr-snap>
+                  <span class="case-name">Starar / Cloth</span>
+                  <span class="case-meta">fashion, wp fse core</span>
+                </div>
+              </article>
+
+              <article class="case-card" data-vr-audit data-vr-snap>
+                <div class="vr-media-wrap case-media-frame">
+                  <div class="vr-media case-media-art art-4" data-vr-audit>
+                    <svg width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+                      <circle cx="36" cy="36" r="22" stroke="#fafaf9" stroke-width="2"/>
+                      <circle cx="36" cy="36" r="9" stroke="#a78bfa" stroke-width="2"/>
+                    </svg>
+                    <span class="case-media-badge" data-media-badge></span>
+                  </div>
+                </div>
+                <div class="case-caption" data-vr-audit data-vr-snap>
+                  <span class="case-name">Didosh Jewelry</span>
+                  <span class="case-meta">warm luxury, fine jewelry</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 5. Drift Lab (Intentional Bug Demonstrator) -->
+          <section class="c-section c-pad vr-rule-top" data-vr-audit data-vr-snap>
+            <div class="c-section-title-row" data-vr-snap>
+              <div>
+                <div class="c-kicker">04 / Стрес-тест</div>
+                <h2 class="c-subhead">Лабораторія збоїв (увімкни, щоб побачити як ламається ритм)</h2>
+              </div>
+            </div>
+
+            <div class="lab-grid">
+              <label class="lab-toggle">
+                <input type="checkbox" id="drift-borders">
+                <span>
+                  <strong class="lab-title">1. border-top: 1px</strong>
+                  <span class="lab-desc">Замінює box-shadow на реальний 1px border — дає кумулятивний зсув +1px/+2px вниз.</span>
+                </span>
+              </label>
+
+              <label class="lab-toggle">
+                <input type="checkbox" id="drift-lh">
+                <span>
+                  <strong class="lab-title">2. line-height: 1.45</strong>
+                  <span class="lab-desc">Дробовий інтерліньяж на 15px тексті (= 21.75px на рядок) ламає висоту Hero.</span>
+                </span>
+              </label>
+
+              <label class="lab-toggle">
+                <input type="checkbox" id="drift-aspect">
+                <span>
+                  <strong class="lab-title">3. Сирий aspect-ratio</strong>
+                  <span class="lab-desc">Вимикає cqi + round() на картках кейсів — висота фото стає дробовою.</span>
+                </span>
+              </label>
+
+              <label class="lab-toggle">
+                <input type="checkbox" id="drift-snap">
+                <span>
+                  <strong class="lab-title">4. Вимкнути [data-vr-snap]</strong>
+                  <span class="lab-desc">Знімає автозамикання з блока росту тексту (24px непарні рядки дають +8px зсуву).</span>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Visual Grid Overlay + Inspector Box inside Canvas -->
+          <div class="vr-overlay-layer" id="canvas-overlay">
+            <div class="vr-overlay-cols" id="canvas-overlay-cols"></div>
+            <div class="vr-overlay-grid-atom" id="canvas-overlay-atom" hidden></div>
+            <div class="vr-overlay-grid-r" id="canvas-overlay-grid"></div>
+            <div class="vr-overlay-audit" id="canvas-overlay-audit"></div>
+          </div>
+          <div class="inspector-box" id="inspector-box"></div>
+        </div>
+      </div>
+
+      <!-- Mode 2: Live Site Overlay Container -->
+      <div class="site-stage-wrap" id="site-stage-wrap">
+        <iframe id="site-frame" title="Оцінка сайту на сітці ритму"></iframe>
+        <div class="vr-overlay-layer" id="site-overlay">
+          <div class="vr-overlay-cols" id="site-overlay-cols"></div>
+          <div class="vr-overlay-grid-atom" id="site-overlay-atom" hidden></div>
+          <div class="vr-overlay-grid-r" id="site-overlay-grid"></div>
+          <div class="vr-overlay-audit" id="site-overlay-audit"></div>
+          <div class="vr-audit-pins" id="vr-audit-pins"></div>
+        </div>
+        <div class="inspector-box" id="site-inspector-box"></div>
+      </div>
+    </main>
+
+  <!-- Docked Audit Sidebar (Theme Studio parity) -->
+  <aside class="vr-audit-drawer" id="vr-audit-drawer" hidden aria-label="Page Audit">
+    <div class="audit-head">
+      <span class="audit-head-title">Site Audit</span>
+      <div class="audit-tools" role="group" aria-label="Audit tool">
+        <button type="button" class="audit-tool-btn active" id="audit-tool-block" data-audit-tool="block" title="Click any block on the page to annotate">🎯 Block</button>
+        <button type="button" class="audit-tool-btn" id="audit-tool-pin" data-audit-tool="pin" title="Drop a pin anywhere on the page">📍 Pin</button>
+        <button type="button" class="audit-tool-btn" id="audit-tool-browse" data-audit-tool="browse" title="Browse page without adding comments">🖱 Cursor</button>
+      </div>
+    </div>
+
+    <div class="audit-composer-empty" id="audit-composer-empty">
+      Click any block or point on the page to open the comment form with automatic selector &amp; style capture.
+    </div>
+
+    <div class="audit-composer" id="audit-composer" hidden>
+      <div class="audit-target-pill">
+        <span class="audit-kind-tag" id="audit-draft-kind">Block</span>
+        <span class="audit-target-sel" id="audit-draft-target">selector</span>
+      </div>
+      <div class="audit-cat-chips" id="audit-cat-chips">
+        <button type="button" class="audit-chip active" data-audit-cat="Design">Design</button>
+        <button type="button" class="audit-chip" data-audit-cat="Bug">Bug</button>
+        <button type="button" class="audit-chip" data-audit-cat="Text">Text</button>
+        <button type="button" class="audit-chip" data-audit-cat="Responsive">Responsive</button>
+        <button type="button" class="audit-chip" data-audit-cat="Functionality">Functionality</button>
+      </div>
+      <textarea class="audit-textarea" id="audit-comment-input" rows="3" placeholder="Describe or dictate what needs to change... (Cmd+Enter to add)"></textarea>
+      <div class="audit-voice-bar" id="audit-voice-bar" hidden>
+        <span class="audit-voice-dot"></span>
+        <span class="audit-voice-status" id="audit-voice-status">Listening...</span>
+      </div>
+      <div class="audit-composer-acts">
+        <div style="display:flex;align-items:center;gap:4px;margin-inline-end:auto;">
+          <button type="button" class="studio-btn audit-voice-btn" id="audit-voice-btn" title="Dictate comment by voice">
+            <span>🎙</span>
+            <span id="audit-voice-lbl">Voice</span>
+          </button>
+          <select id="audit-voice-lang" class="audit-voice-lang" aria-label="Voice language" title="Recognition language">
+            <option value="en-US" selected>EN</option>
+            <option value="uk-UA">UK</option>
+          </select>
+        </div>
+        <button type="button" class="studio-btn" id="audit-cancel-btn">Cancel</button>
+        <button type="button" class="studio-btn is-primary" id="audit-save-btn">Add</button>
+      </div>
+    </div>
+
+    <div class="audit-filters">
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+        <input type="checkbox" id="audit-hide-resolved">
+        <span>Open only</span>
+      </label>
+      <span id="audit-count-lbl" style="color:#9ca3af;">0 notes</span>
+    </div>
+
+    <div class="audit-list" id="audit-list"></div>
+
+    <div class="audit-foot">
+      <div class="audit-foot-row">
+        <button type="button" class="studio-btn is-primary audit-copy-btn" id="audit-copy-prompt-btn" title="Generate and copy AI prompt with all notes">📋 Copy Prompt for Agent</button>
+      </div>
+      <div class="audit-foot-row">
+        <button type="button" class="studio-btn" id="audit-preview-prompt-btn" style="flex:1;justify-content:center;">👁 Preview Prompt</button>
+        <button type="button" class="studio-btn" id="audit-clear-btn" title="Clear all notes for this URL">Clear</button>
+      </div>
+    </div>
+  </aside>
+    </div><!-- /.studio-workspace -->
+  </div><!-- /.studio-shell -->
+
+  <div class="inspector-tip" id="inspector-tip"></div>
+  <div class="studio-toast" id="studio-toast" role="status" aria-live="polite"></div>
+
+  <!-- Prompt Preview Modal -->
+  <div class="vr-prompt-modal-backdrop" id="vr-prompt-modal" hidden>
+    <div class="vr-prompt-modal" role="dialog" aria-modal="true" aria-label="Audit Prompt Preview">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <strong>AI Agent Audit Prompt</strong>
+        <button type="button" class="studio-btn" id="vr-prompt-close">Close</button>
+      </div>
+      <textarea id="vr-prompt-text" readonly></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="studio-btn is-primary" id="vr-prompt-copy">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var TOLERANCE = 0.5;
+      var SCALE_VALUES = [4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512];
+      var PRESET_TO_MULT = { '8': 2, '12': 3, '16': 4, '24': 6, '28': 7, '32': 8 };
+
+      var state = {
+        mode: 'playground',
+        preset: '16',
+        cols: 4,
+        gutter: 32,
+        unit: '0.25rem',
+        vp: '1440',
+        showGrid: true,
+        showAtom: false,
+        showCols: true,
+        showAudit: true,
+        inspector: false,
+        inspectorPinned: false,
+        opacity: 24,
+        siteOffsetY: 0,
+        siteScrollY: 0,
+        siteSameOrigin: false,
+        siteAutoLayout: false,
+        sitePatchCss: '',
+        growthSnap: true,
+        growthLh: 24,
+        growthExtraLines: 0
+      };
+
+      var els = {
+        root: document.documentElement,
+        pasteboard: document.getElementById('pasteboard'),
+        artboardWrap: document.getElementById('artboard-wrap'),
+        artboardLabel: document.getElementById('artboard-label'),
+        snapEngineLabel: document.getElementById('snap-engine-label'),
+        canvas: document.getElementById('vr-canvas'),
+        ctrlPreset: document.getElementById('ctrl-preset'),
+        ctrlCols: document.getElementById('ctrl-cols'),
+        ctrlGutter: document.getElementById('ctrl-gutter'),
+        ctrlOpacity: document.getElementById('ctrl-opacity'),
+        btnGrid: document.getElementById('btn-grid'),
+        btnAtom: document.getElementById('btn-atom'),
+        btnCols: document.getElementById('btn-cols'),
+        btnInspector: document.getElementById('btn-inspector'),
+        btnAudit: document.getElementById('btn-audit'),
+        btnCopyCss: document.getElementById('btn-copy-css'),
+        auditPill: document.getElementById('audit-pill'),
+        siteSubbar: document.getElementById('site-subbar'),
+        siteStageWrap: document.getElementById('site-stage-wrap'),
+        siteFrame: document.getElementById('site-frame'),
+        siteUrlInput: document.getElementById('site-url-input'),
+        btnLoadSite: document.getElementById('btn-load-site'),
+        ctrlSiteOffset: document.getElementById('ctrl-site-offset'),
+        siteOffsetVal: document.getElementById('site-offset-val'),
+        btnAuditIframe: document.getElementById('btn-audit-iframe'),
+        btnAutoLayout: document.getElementById('btn-auto-layout'),
+        btnCopyPatch: document.getElementById('btn-copy-patch'),
+        btnOpenServer: document.getElementById('btn-open-server'),
+        siteAuditNote: document.getElementById('site-audit-note'),
+        canvasOverlayCols: document.getElementById('canvas-overlay-cols'),
+        canvasOverlayAtom: document.getElementById('canvas-overlay-atom'),
+        canvasOverlayGrid: document.getElementById('canvas-overlay-grid'),
+        canvasOverlayAudit: document.getElementById('canvas-overlay-audit'),
+        siteOverlay: document.getElementById('site-overlay'),
+        siteOverlayCols: document.getElementById('site-overlay-cols'),
+        siteOverlayAtom: document.getElementById('site-overlay-atom'),
+        siteOverlayGrid: document.getElementById('site-overlay-grid'),
+        siteOverlayAudit: document.getElementById('site-overlay-audit'),
+        growthBox: document.getElementById('growth-box'),
+        growthRuler: document.getElementById('growth-ruler'),
+        growthStatus: document.getElementById('growth-status'),
+        btnAddLine: document.getElementById('btn-add-line'),
+        btnRemLine: document.getElementById('btn-rem-line'),
+        btnToggleGrowthSnap: document.getElementById('btn-toggle-growth-snap'),
+        scaleList: document.getElementById('scale-list'),
+        heroBio: document.getElementById('hero-bio'),
+        driftBorders: document.getElementById('drift-borders'),
+        driftLh: document.getElementById('drift-lh'),
+        driftAspect: document.getElementById('drift-aspect'),
+        driftSnap: document.getElementById('drift-snap'),
+        inspectorBox: document.getElementById('inspector-box'),
+        siteInspectorBox: document.getElementById('site-inspector-box'),
+        inspectorTip: document.getElementById('inspector-tip'),
+        toast: document.getElementById('studio-toast')
+      };
+
+      var BASE_GROWTH_TEXT =
+        'Редагуй цей текст або натискай «+ Рядок». Коли увімкнений data-vr-snap, навіть непарна кількість рядків із line-height 24px автоматично замикається в цілу кількість комірок R без жодного зсуву для блоків нижче.';
+
+      var EXTRA_SENTENCES = [
+        'Кожен додатковий рядок тексту автоматично масштабує контейнер кратно сітці.',
+        'На 16px-сітці 3 рядки з інтерліньяжем 24px дають 72px, які замикаються до 80px (5R).',
+        'Така архітектура поєднує живий адаптив браузера з точністю швейцарської сітки Figma.'
+      ];
+
+      function supportsNativeCalcSize() {
+        return (
+          typeof CSS !== 'undefined' &&
+          typeof CSS.supports === 'function' &&
+          CSS.supports('block-size', 'calc-size(auto, round(up, size, 16px))')
+        );
+      }
+
+      function roundTo(val, dec) {
+        var f = Math.pow(10, dec || 2);
+        return Math.round(val * f) / f;
+      }
+
+      function signedMod(val, unit) {
+        if (!unit || unit <= 0) return 0;
+        var rem = ((val % unit) + unit) % unit;
+        if (rem > unit / 2) rem -= unit;
+        return roundTo(rem, 2);
+      }
+
+      function measureCssLength(expr, fallback) {
+        var probe = document.createElement('div');
+        probe.style.cssText =
+          'position:fixed;top:-9999px;left:-9999px;visibility:hidden;pointer-events:none;' +
+          'height:' + expr + ';';
+        document.body.appendChild(probe);
+        var h = probe.getBoundingClientRect().height;
+        probe.remove();
+        return h > 0 ? roundTo(h, 2) : fallback;
+      }
+
+      function getGridMetrics() {
+        var atom = measureCssLength('var(--vr-u, 4px)', 4);
+        var mult = PRESET_TO_MULT[state.preset] || 4;
+        var step = roundTo(atom * mult, 2);
+        return { atom: atom, step: step, mult: mult };
+      }
+
+      var toastTimer = 0;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('is-shown');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove('is-shown');
+        }, 2000);
+      }
+
+      function copyText(text, toastMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(toastMsg);
+          });
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast(toastMsg);
+          } catch (_) {
+            showToast('Не вдалося скопіювати');
+          }
+          ta.remove();
+        }
+      }
+
+      function buildScaleRows() {
+        var step = getGridMetrics().step;
+        var atom = getGridMetrics().atom;
+        els.scaleList.innerHTML = SCALE_VALUES.map(function (px) {
+          var rem = roundTo(px / 16, 4);
+          var atoms = Math.round(px / 4);
+          var cells = roundTo(px / step, 2);
+          var pct = Math.min(100, roundTo((px / 512) * 100, 2));
+          var isCellMultiple = Math.abs(signedMod(px, step)) <= 0.01;
+          var cellLabel = isCellMultiple ? cells + 'R' : cells + 'R (' + atoms + 'u)';
+          return (
+            '<div class="scale-row" data-token="--vr-' + px + '" data-vr-snap title="Клікни, щоб скопіювати var(--vr-' + px + ')">' +
+              '<span class="scale-token">--vr-' + px + '</span>' +
+              '<span>' + px + 'px</span>' +
+              '<span>' + rem + 'rem</span>' +
+              '<span class="scale-cells">' + cellLabel + '</span>' +
+              '<div class="scale-bar-track"><div class="scale-bar-fill" style="inline-size:' + pct + '%;"></div></div>' +
+            '</div>'
+          );
+        }).join('');
+        void atom;
+      }
+
+      function renderOverlayColumns(container) {
+        var html = '';
+        for (var i = 0; i < state.cols; i++) {
+          html += '<div class="vr-overlay-col"></div>';
+        }
+        container.innerHTML = html;
+      }
+
+      function applyTokens() {
+        els.root.setAttribute('data-vr-preset', state.preset);
+        els.root.style.setProperty('--vr-u', state.unit);
+        els.root.style.setProperty('--vr-mult', String(PRESET_TO_MULT[state.preset] || 4));
+        els.root.style.setProperty('--grid-opacity', String(state.opacity / 100));
+
+        var targets = [els.canvas, els.siteOverlay];
+        targets.forEach(function (el) {
+          el.style.setProperty('--vr-cols', String(state.cols));
+          el.style.setProperty('--vr-gutter', state.gutter + 'px');
+          el.style.setProperty('--vr-pad-x', state.gutter + 'px');
+        });
+
+        // Viewport width
+        var widthVal = state.vp === '100%' ? '100%' : state.vp + 'px';
+        els.artboardWrap.style.maxInlineSize = widthVal;
+        els.artboardWrap.setAttribute('data-vp', state.vp);
+        els.siteStageWrap.style.maxInlineSize = widthVal;
+
+        // Artboard label
+        var m = getGridMetrics();
+        els.artboardLabel.textContent =
+          (state.vp === '100%' ? 'Fluid' : state.vp + 'w') +
+          ' light · VR ' + m.step + 'px · ' +
+          state.cols + ' cols · gutter ' + state.gutter + 'px · ' + state.unit;
+
+        els.snapEngineLabel.textContent = supportsNativeCalcSize()
+          ? 'Snap: Native CSS calc-size()'
+          : 'Snap: Hybrid JS Fallback (ResizeObserver)';
+
+        // Sync visibility toggles
+        els.canvasOverlayGrid.hidden = !state.showGrid;
+        els.canvasOverlayAtom.hidden = !state.showAtom;
+        els.canvasOverlayCols.hidden = !state.showCols;
+        els.canvasOverlayAudit.hidden = !state.showAudit;
+
+        els.siteOverlayGrid.hidden = !state.showGrid;
+        els.siteOverlayAtom.hidden = !state.showAtom;
+        els.siteOverlayCols.hidden = !state.showCols;
+        els.siteOverlayAudit.hidden = !state.showAudit;
+
+        els.siteOverlay.style.setProperty('--grid-offset-y', (state.siteOffsetY - state.siteScrollY) + 'px');
+        els.siteOverlayAudit.style.transform = 'translateY(' + (-state.siteScrollY) + 'px)';
+        els.siteOffsetVal.textContent = state.siteOffsetY + 'px';
+
+        renderOverlayColumns(els.canvasOverlayCols);
+        renderOverlayColumns(els.siteOverlayCols);
+      }
+
+      function snapFallbackInCanvas() {
+        var nativeSupported = supportsNativeCalcSize();
+        var targets = els.canvas.querySelectorAll('[data-vr-snap]');
+        var m = getGridMetrics();
+
+        for (var i = 0; i < targets.length; i++) {
+          var el = targets[i];
+          if (el.classList.contains('vr-snap-disabled') || nativeSupported) {
+            el.style.minBlockSize = '';
+            continue;
+          }
+          var unit = el.getAttribute('data-vr-snap') === 'atom' ? m.atom : m.step;
+          el.style.minBlockSize = '';
+          var h = el.getBoundingClientRect().height;
+          if (h <= 0) continue;
+          var snapped = Math.ceil((h - TOLERANCE) / unit) * unit;
+          if (snapped > h + TOLERANCE) {
+            el.style.minBlockSize = roundTo(snapped, 2) + 'px';
+          }
+        }
+      }
+
+      function updateMediaBadges() {
+        var m = getGridMetrics();
+        var cards = els.canvas.querySelectorAll('.case-media-art');
+        for (var i = 0; i < cards.length; i++) {
+          var box = cards[i];
+          var badge = box.querySelector('[data-media-badge]');
+          if (!badge) continue;
+          var rect = box.getBoundingClientRect();
+          var w = roundTo(rect.width, 1);
+          var h = roundTo(rect.height, 1);
+          var drift = signedMod(h, m.step);
+          var cells = roundTo(h / m.step, 2);
+          if (Math.abs(drift) <= TOLERANCE) {
+            badge.textContent = w + '×' + h + 'px (' + cells + 'R ✓)';
+            badge.classList.remove('is-drift');
+          } else {
+            badge.textContent = w + '×' + h + 'px (✗ ' + (drift > 0 ? '+' : '') + drift + 'px)';
+            badge.classList.add('is-drift');
+          }
+        }
+      }
+
+      function updateGrowthDiagnostics() {
+        var m = getGridMetrics();
+        var rect = els.growthBox.getBoundingClientRect();
+        var h = roundTo(rect.height, 2);
+        var drift = signedMod(h, m.step);
+        var cells = roundTo(h / m.step, 2);
+        var atoms = roundTo(h / m.atom, 1);
+
+        // Update ruler ticks without stretching #growth-box when snap is disabled
+        var tickCount = Math.max(1, Math.ceil(h / m.step));
+        var rulerHtml = '';
+        for (var t = 1; t <= tickCount; t++) {
+          rulerHtml += '<div class="ruler-tick">' + roundTo(t * m.step, 0) + '</div>';
+        }
+        els.growthRuler.style.blockSize = h + 'px';
+        els.growthRuler.innerHTML = rulerHtml;
+
+        if (Math.abs(drift) <= TOLERANCE) {
+          els.growthStatus.textContent = 'Висота: ' + h + 'px = ' + cells + 'R (' + atoms + 'u) · ✓ В сітці';
+          els.growthStatus.classList.remove('is-drift');
+        } else {
+          els.growthStatus.textContent =
+            'Висота: ' + h + 'px · ✗ Зсув ' + (drift > 0 ? '+' : '') + drift + 'px (кратне ' + m.step + 'px)';
+          els.growthStatus.classList.add('is-drift');
+        }
+      }
+
+      function describeNode(el) {
+        var name = el.tagName.toLowerCase();
+        if (el.id) name += '#' + el.id;
+        else if (typeof el.className === 'string' && el.className.trim()) {
+          name += '.' + el.className.trim().split(/\s+/)[0];
+        }
+        return name;
+      }
+
+      function auditPlayground() {
+        var m = getGridMetrics();
+        var canvasRect = els.canvas.getBoundingClientRect();
+        var nodes = els.canvas.querySelectorAll('[data-vr-audit]');
+        var passed = 0;
+        var issues = [];
+
+        for (var i = 0; i < nodes.length; i++) {
+          var el = nodes[i];
+          var r = el.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) continue;
+
+          var relTop = roundTo(r.top - canvasRect.top, 2);
+          var height = roundTo(r.height, 2);
+          var topDrift = signedMod(relTop, m.step);
+          var heightDrift = signedMod(height, m.step);
+
+          if (Math.abs(topDrift) <= TOLERANCE && Math.abs(heightDrift) <= TOLERANCE) {
+            passed++;
+          } else {
+            issues.push({
+              name: describeNode(el),
+              top: relTop,
+              left: roundTo(r.left - canvasRect.left, 2),
+              width: roundTo(r.width, 2),
+              height: height,
+              topDrift: topDrift,
+              heightDrift: heightDrift
+            });
+          }
+        }
+
+        // Render red audit overlays inside #canvas-overlay-audit
+        els.canvasOverlayAudit.innerHTML = issues
+          .map(function (it) {
+            var parts = [];
+            if (Math.abs(it.topDrift) > TOLERANCE) {
+              parts.push('Y ' + (it.topDrift > 0 ? '+' : '') + it.topDrift + 'px');
+            }
+            if (Math.abs(it.heightDrift) > TOLERANCE) {
+              parts.push('H ' + it.height + 'px (' + (it.heightDrift > 0 ? '+' : '') + it.heightDrift + 'px)');
+            }
+            return (
+              '<div style="position:absolute;top:' + it.top + 'px;left:' + it.left + 'px;' +
+              'width:' + it.width + 'px;height:' + it.height + 'px;' +
+              'outline:1.5px dashed #ef4444;outline-offset:-1px;background:rgba(239,68,68,0.06);">' +
+              '<span style="position:absolute;top:0;left:0;background:#dc2626;color:#fff;' +
+              'font:600 10px/14px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 5px;' +
+              'border-bottom-right-radius:4px;white-space:nowrap;">' +
+              it.name + ' | ' + parts.join(' | ') +
+              '</span></div>'
+            );
+          })
+          .join('');
+
+        updateAuditPill(passed, issues.length);
+      }
+
+      function updateAuditPill(passed, failed) {
+        els.auditPill.textContent = '✓ ' + passed + ' / ✗ ' + failed;
+        els.auditPill.classList.toggle('is-ok', failed === 0);
+        els.auditPill.classList.toggle('is-bad', failed > 0);
+      }
+
+      function refreshAll() {
+        applyTokens();
+        buildScaleRows();
+
+        // Sync Drift Lab mutations cleanly
+        els.canvas.classList.toggle('drift-borders', els.driftBorders.checked);
+        els.canvas.classList.toggle('drift-lh', els.driftLh.checked);
+        els.canvas.classList.toggle('drift-aspect', els.driftAspect.checked);
+
+        if (els.driftLh.checked) {
+          els.heroBio.removeAttribute('data-vr-snap');
+          els.heroBio.classList.add('vr-snap-disabled');
+        } else {
+          els.heroBio.setAttribute('data-vr-snap', '');
+          els.heroBio.classList.remove('vr-snap-disabled');
+        }
+
+        var growthActive = state.growthSnap && !els.driftSnap.checked;
+        if (growthActive) {
+          els.growthBox.setAttribute('data-vr-snap', '');
+          els.growthBox.classList.remove('vr-snap-disabled');
+        } else {
+          els.growthBox.removeAttribute('data-vr-snap');
+          els.growthBox.classList.add('vr-snap-disabled');
+        }
+
+        requestAnimationFrame(function () {
+          snapFallbackInCanvas();
+          updateMediaBadges();
+          updateGrowthDiagnostics();
+          if (state.mode === 'playground') {
+            auditPlayground();
+          } else if (state.mode === 'site' && state.siteSameOrigin) {
+            if (state.siteAutoLayout) applyAutoLayoutIframe();
+            else auditIframe();
+          }
+        });
+      }
+
+      /* ── Mode Switching ── */
+      function setMode(nextMode) {
+        state.mode = nextMode;
+        document.querySelectorAll('[data-mode]').forEach(function (btn) {
+          var on = btn.getAttribute('data-mode') === nextMode;
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-pressed', String(on));
+        });
+
+        var isSite = nextMode === 'site';
+        els.siteSubbar.classList.toggle('is-visible', isSite);
+        els.artboardWrap.hidden = isSite;
+        els.siteStageWrap.classList.toggle('is-visible', isSite);
+        els.pasteboard.classList.toggle('is-site-mode', isSite);
+
+        if (isSite) {
+          if (!els.siteFrame.getAttribute('src')) {
+            var initialTarget = els.siteUrlInput.value.trim();
+            if (initialTarget) {
+              loadSiteUrl(initialTarget, { keepAutoLayout: state.siteAutoLayout });
+            }
+          }
+          els.auditPill.textContent = 'Overlay active';
+          els.auditPill.classList.remove('is-bad');
+          els.auditPill.classList.add('is-ok');
+        } else {
+          refreshAll();
+        }
+      }
+
+      /* ── Same-Origin Iframe Audit & Live Scroll/Inspector ── */
+      var siteScrollRaf = 0;
+      function syncSiteScroll() {
+        try {
+          var win = els.siteFrame.contentWindow;
+          state.siteScrollY = win ? win.scrollY : 0;
+          els.siteOverlay.style.setProperty('--grid-offset-y', (state.siteOffsetY - state.siteScrollY) + 'px');
+          els.siteOverlayAudit.style.transform = 'translateY(' + (-state.siteScrollY) + 'px)';
+          var pinsEl = document.getElementById('vr-audit-pins');
+          if (pinsEl) pinsEl.style.transform = 'translateY(' + (-state.siteScrollY) + 'px)';
+        } catch (_) {
+          /* cross-origin or file:// */
+        }
+      }
+
+      function onSiteScroll() {
+        if (siteScrollRaf) return;
+        siteScrollRaf = requestAnimationFrame(function () {
+          siteScrollRaf = 0;
+          syncSiteScroll();
+          if (state.inspector && !state.inspectorPinned) {
+            els.siteInspectorBox.style.display = 'none';
+          }
+        });
+      }
+
+      function inspectSiteElement(el, iframeClientX, iframeClientY) {
+        if (!el || !el.getBoundingClientRect || el.tagName === 'HTML' || el.tagName === 'BODY') {
+          els.siteInspectorBox.style.display = 'none';
+          els.inspectorTip.style.display = 'none';
+          return;
+        }
+        var m = getGridMetrics();
+        var win = els.siteFrame.contentWindow;
+        var scrollY = win ? win.scrollY : 0;
+        var r = el.getBoundingClientRect();
+        var absTop = roundTo(r.top + scrollY - state.siteOffsetY, 2);
+        var h = roundTo(r.height, 2);
+        var topDrift = signedMod(absTop, m.step);
+        var heightDrift = signedMod(h, m.step);
+        var atomOk =
+          Math.abs(signedMod(absTop, m.atom)) <= TOLERANCE &&
+          Math.abs(signedMod(h, m.atom)) <= TOLERANCE;
+        var cellOk = Math.abs(topDrift) <= TOLERANCE && Math.abs(heightDrift) <= TOLERANCE;
+
+        els.siteInspectorBox.style.display = 'block';
+        els.siteInspectorBox.style.top = roundTo(r.top, 2) + 'px';
+        els.siteInspectorBox.style.left = roundTo(r.left, 2) + 'px';
+        els.siteInspectorBox.style.width = roundTo(r.width, 2) + 'px';
+        els.siteInspectorBox.style.height = h + 'px';
+
+        var statusHtml = cellOk
+          ? '<span style="color:#34d399;">✓ В сітці (' + m.step + 'px)</span>'
+          : atomOk
+          ? '<span style="color:#fbbf24;">~ Кратний 4px (не ' + m.step + 'px)</span>'
+          : '<span style="color:#f87171;">✗ Зсув (Y:' + topDrift + 'px · H:' + heightDrift + 'px)</span>';
+
+        var frameRect = els.siteFrame.getBoundingClientRect();
+        var vx = frameRect.left + iframeClientX;
+        var vy = frameRect.top + iframeClientY;
+
+        els.inspectorTip.innerHTML =
+          '<div style="color:#c4b5fd;font-weight:700;">' + describeNode(el) + '</div>' +
+          '<div>Y: ' + absTop + 'px · H: ' + h + 'px</div>' +
+          '<div>Клітинок: ' + roundTo(h / m.step, 2) + 'R · Атомів: ' + roundTo(h / m.atom, 1) + 'u</div>' +
+          '<div>' + statusHtml + '</div>';
+        els.inspectorTip.style.display = 'block';
+        els.inspectorTip.style.left = Math.min(window.innerWidth - 330, vx + 14) + 'px';
+        els.inspectorTip.style.top = Math.min(window.innerHeight - 100, vy + 14) + 'px';
+      }
+
+      function attachIframeHandlers() {
+        state.siteSameOrigin = false;
+        state.siteScrollY = 0;
+        els.siteInspectorBox.style.display = 'none';
+        try {
+          var win = els.siteFrame.contentWindow;
+          var doc = els.siteFrame.contentDocument;
+          if (!win || !doc || !doc.body) throw new Error('empty');
+          state.siteSameOrigin = true;
+          syncSiteScroll();
+
+          win.addEventListener('scroll', onSiteScroll, { passive: true });
+          doc.addEventListener('mousemove', function (e) {
+            if (state.mode !== 'site' || !state.inspector || state.inspectorPinned) return;
+            inspectSiteElement(e.target, e.clientX, e.clientY);
+          });
+          doc.addEventListener('click', function (e) {
+            if (state.mode === 'site' && window.__vrAuditNotesActive && window.__vrAuditTool !== 'browse') {
+              e.preventDefault();
+              e.stopPropagation();
+              if (typeof window.__vrAuditCaptureClick === 'function') {
+                window.__vrAuditCaptureClick(e, doc, win);
+              }
+              return;
+            }
+            if (state.mode !== 'site' || !state.inspector) return;
+            e.preventDefault();
+            e.stopPropagation();
+            state.inspectorPinned = !state.inspectorPinned;
+            inspectSiteElement(e.target, e.clientX, e.clientY);
+          }, true);
+          doc.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && state.inspector) {
+              exitInspector();
+            }
+          });
+          els.siteAuditNote.textContent =
+            'Same-origin connected: grid sync, Inspector, DOM Audit, VR Adapt, and Audit Notes are active.';
+          if (state.siteAutoLayout) {
+            applyAutoLayoutIframe();
+          }
+        } catch (_) {
+          state.siteSameOrigin = false;
+          applyTokens();
+          els.siteAuditNote.textContent =
+            'Через file:// браузер блокує скрол-синхронізацію та Інспектор iframe. Відкрий через http://localhost:8090/Vertical-rhytm/';
+        }
+      }
+
+      function auditIframe() {
+        var m = getGridMetrics();
+        try {
+          var doc = els.siteFrame.contentDocument;
+          if (!doc || !doc.body) throw new Error('empty');
+          var scrollY = els.siteFrame.contentWindow ? els.siteFrame.contentWindow.scrollY : 0;
+          state.siteScrollY = scrollY;
+          var nodes = doc.querySelectorAll('header, main, section, article, footer, nav, aside, figure, .work-card, .cap-pillar, .footer-lead-col');
+          var passed = 0;
+          var issues = [];
+
+          for (var i = 0; i < nodes.length; i++) {
+            var el = nodes[i];
+            var cs = doc.defaultView.getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
+            var r = el.getBoundingClientRect();
+            if (r.width < 1 || r.height < 1) continue;
+            var docTop = roundTo(r.top + scrollY, 2);
+            var rhythmTop = roundTo(docTop - state.siteOffsetY, 2);
+            var h = roundTo(r.height, 2);
+            var td = signedMod(rhythmTop, m.step);
+            var hd = signedMod(h, m.step);
+            if (Math.abs(td) <= TOLERANCE && Math.abs(hd) <= TOLERANCE) {
+              passed++;
+            } else {
+              issues.push({
+                name: describeNode(el),
+                top: docTop,
+                left: roundTo(r.left, 2),
+                width: roundTo(r.width, 2),
+                height: h,
+                td: td,
+                hd: hd
+              });
+            }
+          }
+
+          els.siteOverlayAudit.style.transform = 'translateY(' + (-scrollY) + 'px)';
+          els.siteOverlayAudit.innerHTML = issues
+            .map(function (it) {
+              return (
+                '<div style="position:absolute;top:' + it.top + 'px;left:' + it.left + 'px;' +
+                'width:' + it.width + 'px;height:' + it.height + 'px;' +
+                'outline:1.5px dashed #ef4444;outline-offset:-1px;">' +
+                '<span style="position:absolute;top:0;left:0;background:#dc2626;color:#fff;' +
+                'font:600 10px/14px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 5px;">' +
+                it.name + ' (Y:' + it.td + 'px H:' + it.hd + 'px)</span></div>'
+              );
+            })
+            .join('');
+
+          updateAuditPill(passed, issues.length);
+          els.siteAuditNote.textContent =
+            'Same-origin аудит виконано: ' + passed + ' в сітці, ' + issues.length + ' зі зсувом.';
+        } catch (_) {
+          els.siteAuditNote.textContent =
+            'Відкрий студію через локальний сервер (python3 -m http.server 8090) для DOM-аудиту iframe — візуальна сітка працює і через file://.';
+          showToast('Для DOM-аудиту iframe запустіть локальний HTTP-сервер');
+        }
+      }
+
+      /* ── Zero-Agent Live Auto-Layout Engine for Iframe ── */
+      function resetAutoLayoutIframe() {
+        try {
+          var doc = els.siteFrame.contentDocument;
+          if (!doc) return;
+          var patchStyle = doc.getElementById('__vr_auto_patch');
+          if (patchStyle) patchStyle.remove();
+          var mutated = doc.querySelectorAll('[data-vr-auto-orig]');
+          for (var i = 0; i < mutated.length; i++) {
+            mutated[i].style.cssText = mutated[i].getAttribute('data-vr-auto-orig') || '';
+            mutated[i].removeAttribute('data-vr-auto-orig');
+          }
+        } catch (_) {
+          /* ignore */
+        }
+        state.sitePatchCss = '';
+        if (els.btnCopyPatch) els.btnCopyPatch.hidden = true;
+      }
+
+      function applyAutoLayoutIframe() {
+        var m = getGridMetrics();
+        var step = m.step;
+        var atom = m.atom;
+        try {
+          var doc = els.siteFrame.contentDocument;
+          var win = els.siteFrame.contentWindow;
+          if (!doc || !doc.body || !win) throw new Error('no-access');
+
+          resetAutoLayoutIframe();
+
+          var mult = PRESET_TO_MULT[state.preset] || 4;
+          var baseCss =
+            ':root {\n' +
+            '  --vr-u: ' + state.unit + ';\n' +
+            '  --vr-mult: ' + mult + ';\n' +
+            '  --vr-step: ' + step + 'px;\n' +
+            '  --vr-cols: ' + state.cols + ';\n' +
+            '  --vr-gutter: ' + state.gutter + 'px;\n' +
+            '  --vr-pad-x: ' + state.gutter + 'px;\n' +
+            '}\n' +
+            'img, svg, video, canvas, picture { display: block; }\n' +
+            '* { text-box: none !important; }\n';
+
+          var styleEl = doc.createElement('style');
+          styleEl.id = '__vr_auto_patch';
+          styleEl.textContent = baseCss;
+          (doc.head || doc.documentElement).appendChild(styleEl);
+
+          function saveOrig(el) {
+            if (!el.hasAttribute('data-vr-auto-orig')) {
+              el.setAttribute('data-vr-auto-orig', el.style.cssText || '');
+            }
+          }
+
+          function snapVal(val, u) {
+            if (val <= 0.1) return 0;
+            var s = Math.round(val / u) * u;
+            return val > 0 && s === 0 ? u : s;
+          }
+
+          function snapMacro(val) {
+            if (val <= 0.1) return 0;
+            return val >= step ? snapVal(val, step) : snapVal(val, atom);
+          }
+
+          function buildPatchSel(el) {
+            var s = el.tagName.toLowerCase();
+            if (el.id) return s + '#' + el.id;
+            if (typeof el.className === 'string' && el.className.trim()) {
+              var cls = el.className.trim().split(/\s+/).filter(function (c) {
+                return c && !/^(is-|has-|active)/.test(c);
+              }).slice(0, 2);
+              if (cls.length) s += '.' + cls.join('.');
+            }
+            return s;
+          }
+
+          var patchRulesMap = {};
+          function recordRule(el, prop, val) {
+            var sel = buildPatchSel(el);
+            patchRulesMap[sel] = patchRulesMap[sel] || {};
+            patchRulesMap[sel][prop] = val;
+          }
+
+          // Pass 1: Fix borders, line-heights, paddings/margins/gaps, media heights
+          var all = doc.body.querySelectorAll('*');
+          for (var i = 0; i < all.length; i++) {
+            var el = all[i];
+            var tag = el.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META' || tag === 'SOURCE') continue;
+            if (el.closest && el.closest('svg')) continue;
+            var cs = win.getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+            var rect = el.getBoundingClientRect();
+            if (rect.width < 1 || rect.height < 1) continue;
+
+            var isFlow = cs.position !== 'absolute' && cs.position !== 'fixed';
+
+            // 1. In-flow borders -> inset box-shadow
+            if (isFlow) {
+              var btw = parseFloat(cs.borderTopWidth) || 0;
+              var bbw = parseFloat(cs.borderBottomWidth) || 0;
+              var shadows = [];
+              if (btw > 0 && cs.borderTopStyle !== 'none') {
+                saveOrig(el);
+                el.style.borderTopWidth = '0px';
+                shadows.push('inset 0 ' + btw + 'px 0 0 ' + cs.borderTopColor);
+                recordRule(el, 'border-top', '0');
+              }
+              if (bbw > 0 && cs.borderBottomStyle !== 'none') {
+                saveOrig(el);
+                el.style.borderBottomWidth = '0px';
+                shadows.push('inset 0 -' + bbw + 'px 0 0 ' + cs.borderBottomColor);
+                recordRule(el, 'border-bottom', '0');
+              }
+              if (shadows.length) {
+                var existingShadow = cs.boxShadow && cs.boxShadow !== 'none' ? cs.boxShadow + ', ' : '';
+                var nextShadow = existingShadow + shadows.join(', ');
+                el.style.boxShadow = nextShadow;
+                recordRule(el, 'box-shadow', nextShadow);
+              }
+            }
+
+            // 2. Text line-height
+            if (/^(H1|H2|H3|H4|H5|H6|P|LI|A|SPAN|LABEL|BUTTON|DT|DD|BLOCKQUOTE|FIGCAPTION)$/.test(tag)) {
+              var fs = parseFloat(cs.fontSize) || 16;
+              var lh = parseFloat(cs.lineHeight);
+              if (isNaN(lh)) lh = fs * 1.25;
+              var lhUnit = fs >= step ? step : atom;
+              if (Math.abs(signedMod(lh, lhUnit)) > TOLERANCE) {
+                var nextLh = Math.max(atom, snapVal(lh, lhUnit));
+                saveOrig(el);
+                el.style.lineHeight = nextLh + 'px';
+                recordRule(el, 'line-height', nextLh + 'px');
+              }
+            }
+
+            // 3. Layout spacing
+            if (isFlow && /^(HEADER|MAIN|SECTION|ARTICLE|FOOTER|NAV|ASIDE|DIV|UL|OL|FORM|FIGURE|A|BUTTON)$/.test(tag)) {
+              var spacingProps = [
+                ['paddingTop', 'padding-top'],
+                ['paddingBottom', 'padding-bottom'],
+                ['marginTop', 'margin-top'],
+                ['marginBottom', 'margin-bottom'],
+                ['rowGap', 'row-gap']
+              ];
+              for (var sp = 0; sp < spacingProps.length; sp++) {
+                var jsProp = spacingProps[sp][0];
+                var cssProp = spacingProps[sp][1];
+                var curVal = parseFloat(cs[jsProp]);
+                if (!isNaN(curVal) && curVal > 0.1) {
+                  var tgt = curVal >= step ? step : atom;
+                  if (Math.abs(signedMod(curVal, tgt)) > TOLERANCE) {
+                    var nextV = snapMacro(curVal);
+                    saveOrig(el);
+                    el.style[jsProp] = nextV + 'px';
+                    recordRule(el, cssProp, nextV + 'px');
+                  }
+                }
+              }
+            }
+
+            // 4. Media containers
+            if (isFlow && (tag === 'IMG' || tag === 'VIDEO' || el.classList.contains('work-thumb') || el.classList.contains('hero-media-frame'))) {
+              var mh = rect.height;
+              if (mh > step && Math.abs(signedMod(mh, step)) > TOLERANCE) {
+                var nextMh = snapVal(mh, step);
+                saveOrig(el);
+                el.style.aspectRatio = 'auto';
+                el.style.height = nextMh + 'px';
+                recordRule(el, 'aspect-ratio', 'auto');
+                recordRule(el, 'height', nextMh + 'px');
+              }
+            }
+          }
+
+          // Pass 2: Bottom-up height closure on audited containers
+          var audited = Array.prototype.slice.call(
+            doc.querySelectorAll('header, main, section, article, footer, nav, aside, figure, .work-card, .cap-pillar, .footer-lead-col')
+          );
+          for (var j = audited.length - 1; j >= 0; j--) {
+            var node = audited[j];
+            var ncs = win.getComputedStyle(node);
+            if (ncs.display === 'none' || ncs.visibility === 'hidden' || ncs.position === 'fixed') continue;
+            var nr = node.getBoundingClientRect();
+            if (nr.width < 1 || nr.height < 1) continue;
+            if (Math.abs(signedMod(nr.height, step)) > TOLERANCE) {
+              var targetH = Math.ceil((nr.height - TOLERANCE) / step) * step;
+              saveOrig(node);
+              node.style.boxSizing = 'border-box';
+              node.style.minBlockSize = targetH + 'px';
+              recordRule(node, 'min-block-size', targetH + 'px');
+            }
+          }
+
+          // Pass 3: Top-down Y-alignment nudge for top-level sections/footer
+          var scrollYNow = win.scrollY || 0;
+          var flowBlocks = doc.querySelectorAll('main > section, body > section, footer, .work-card, .cap-pillar, .footer-lead-col');
+          for (var k = 0; k < flowBlocks.length; k++) {
+            var fb = flowBlocks[k];
+            var fcs = win.getComputedStyle(fb);
+            if (fcs.display === 'none' || fcs.visibility === 'hidden' || fcs.position === 'fixed') continue;
+            var fr = fb.getBoundingClientRect();
+            if (fr.width < 1 || fr.height < 1) continue;
+            var docTop = fr.top + scrollYNow - state.siteOffsetY;
+            var td = signedMod(docTop, step);
+            if (Math.abs(td) > TOLERANCE) {
+              var curMt = parseFloat(fcs.marginTop) || 0;
+              var addDelta = td > 0 ? (step - td) : -td;
+              var nextMt = roundTo(curMt + addDelta, 2);
+              saveOrig(fb);
+              fb.style.marginTop = nextMt + 'px';
+              recordRule(fb, 'margin-top', nextMt + 'px');
+            }
+          }
+
+          // Build copyable CSS patch
+          var patchLines = [baseCss];
+          Object.keys(patchRulesMap).forEach(function (sel) {
+            var props = patchRulesMap[sel];
+            var decls = Object.keys(props).map(function (p) { return '  ' + p + ': ' + props[p] + ';'; });
+            if (decls.length) {
+              patchLines.push(sel + ' {\n' + decls.join('\n') + '\n}');
+            }
+          });
+          state.sitePatchCss = patchLines.join('\n\n');
+          if (els.btnCopyPatch) els.btnCopyPatch.hidden = false;
+
+          auditIframe();
+          showToast('Авто-розкладка (' + step + 'px) застосована в тестовому режимі');
+        } catch (_) {
+          state.siteAutoLayout = false;
+          if (els.btnAutoLayout) {
+            els.btnAutoLayout.classList.remove('is-active');
+            els.btnAutoLayout.setAttribute('aria-pressed', 'false');
+          }
+          showToast('Для авто-розкладки відкрийте студію через http://localhost:8090/');
+        }
+      }
+
+      /* ── Inspector ── */
+      function inspectElement(el, clientX, clientY) {
+        if (!el || !els.canvas.contains(el) || el === els.canvas || el.closest('#canvas-overlay')) {
+          els.inspectorBox.style.display = 'none';
+          els.inspectorTip.style.display = 'none';
+          return;
+        }
+        var m = getGridMetrics();
+        var canvasRect = els.canvas.getBoundingClientRect();
+        var r = el.getBoundingClientRect();
+        var relTop = roundTo(r.top - canvasRect.top, 2);
+        var relLeft = roundTo(r.left - canvasRect.left, 2);
+        var h = roundTo(r.height, 2);
+        var topDrift = signedMod(relTop, m.step);
+        var heightDrift = signedMod(h, m.step);
+        var atomOk =
+          Math.abs(signedMod(relTop, m.atom)) <= TOLERANCE &&
+          Math.abs(signedMod(h, m.atom)) <= TOLERANCE;
+        var cellOk = Math.abs(topDrift) <= TOLERANCE && Math.abs(heightDrift) <= TOLERANCE;
+
+        els.inspectorBox.style.display = 'block';
+        els.inspectorBox.style.top = relTop + 'px';
+        els.inspectorBox.style.left = relLeft + 'px';
+        els.inspectorBox.style.width = roundTo(r.width, 2) + 'px';
+        els.inspectorBox.style.height = h + 'px';
+
+        var statusHtml = cellOk
+          ? '<span style="color:#34d399;">✓ В сітці (' + m.step + 'px)</span>'
+          : atomOk
+          ? '<span style="color:#fbbf24;">~ Кратний 4px (не ' + m.step + 'px)</span>'
+          : '<span style="color:#f87171;">✗ Зсув (Y:' + topDrift + 'px · H:' + heightDrift + 'px)</span>';
+
+        els.inspectorTip.innerHTML =
+          '<div style="color:#c4b5fd;font-weight:700;">' + describeNode(el) + '</div>' +
+          '<div>Y: ' + relTop + 'px · H: ' + h + 'px</div>' +
+          '<div>Клітинок: ' + roundTo(h / m.step, 2) + 'R · Атомів: ' + roundTo(h / m.atom, 1) + 'u</div>' +
+          '<div>' + statusHtml + '</div>';
+        els.inspectorTip.style.display = 'block';
+        els.inspectorTip.style.left = Math.min(window.innerWidth - 330, clientX + 14) + 'px';
+        els.inspectorTip.style.top = Math.min(window.innerHeight - 100, clientY + 14) + 'px';
+      }
+
+      /* ── Event Bindings ── */
+      document.querySelectorAll('[data-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setMode(btn.getAttribute('data-mode'));
+        });
+      });
+
+      els.ctrlPreset.addEventListener('change', function () {
+        state.preset = els.ctrlPreset.value;
+        refreshAll();
+      });
+
+      els.ctrlCols.addEventListener('change', function () {
+        state.cols = parseInt(els.ctrlCols.value, 10) || 4;
+        refreshAll();
+      });
+
+      els.ctrlGutter.addEventListener('change', function () {
+        state.gutter = parseInt(els.ctrlGutter.value, 10) || 32;
+        refreshAll();
+      });
+
+      document.querySelectorAll('[data-unit]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.unit = btn.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', String(on));
+          });
+          refreshAll();
+        });
+      });
+
+      document.querySelectorAll('[data-vp]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.vp = btn.getAttribute('data-vp');
+          document.querySelectorAll('[data-vp]').forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', String(on));
+          });
+
+          // Auto-adapt columns smoothly on preset viewport switch
+          if (state.vp === '390') state.cols = 1;
+          else if (state.vp === '768') state.cols = 2;
+          else if (state.vp === '1024') state.cols = 3;
+          else state.cols = 4;
+          els.ctrlCols.value = String(state.cols);
+
+          refreshAll();
+        });
+      });
+
+      function bindToggle(btn, prop) {
+        btn.addEventListener('click', function () {
+          state[prop] = !state[prop];
+          btn.classList.toggle('is-active', state[prop]);
+          btn.setAttribute('aria-pressed', String(state[prop]));
+          refreshAll();
+        });
+      }
+
+      bindToggle(els.btnGrid, 'showGrid');
+      bindToggle(els.btnAtom, 'showAtom');
+      bindToggle(els.btnCols, 'showCols');
+      bindToggle(els.btnAudit, 'showAudit');
+
+      function exitInspector() {
+        state.inspector = false;
+        state.inspectorPinned = false;
+        els.btnInspector.classList.remove('is-active');
+        els.btnInspector.setAttribute('aria-pressed', 'false');
+        els.inspectorBox.style.display = 'none';
+        els.siteInspectorBox.style.display = 'none';
+        els.inspectorTip.style.display = 'none';
+      }
+
+      els.btnInspector.addEventListener('click', function () {
+        state.inspector = !state.inspector;
+        state.inspectorPinned = false;
+        els.btnInspector.classList.toggle('is-active', state.inspector);
+        els.btnInspector.setAttribute('aria-pressed', String(state.inspector));
+        if (!state.inspector) {
+          exitInspector();
+        } else if (state.mode === 'site' && !state.siteSameOrigin) {
+          showToast('Для Інспектора всередині iframe запустіть локальний сервер (python3 -m http.server 8090)');
+        }
+      });
+
+      els.ctrlOpacity.addEventListener('input', function () {
+        state.opacity = parseInt(els.ctrlOpacity.value, 10) || 24;
+        applyTokens();
+      });
+
+      els.btnCopyCss.addEventListener('click', function () {
+        var mult = PRESET_TO_MULT[state.preset] || 4;
+        var css =
+          ':root {\n' +
+          '  --vr-u: ' + state.unit + ';\n' +
+          '  --vr-mult: ' + mult + '; /* ' + (4 * mult) + 'px cell */\n' +
+          '  --vr-cols: ' + state.cols + ';\n' +
+          '  --vr-gutter: ' + state.gutter + 'px;\n' +
+          '  --vr-pad-x: ' + state.gutter + 'px;\n' +
+          '}';
+        copyText(css, 'CSS-токени сітки скопійовано!');
+      });
+
+      // Text Growth controls
+      function renderGrowthText() {
+        var lines = [BASE_GROWTH_TEXT];
+        for (var i = 0; i < state.growthExtraLines; i++) {
+          lines.push(EXTRA_SENTENCES[i % EXTRA_SENTENCES.length]);
+        }
+        els.growthBox.textContent = lines.join(' ');
+        refreshAll();
+      }
+
+      els.btnAddLine.addEventListener('click', function () {
+        state.growthExtraLines = Math.min(8, state.growthExtraLines + 1);
+        renderGrowthText();
+      });
+
+      els.btnRemLine.addEventListener('click', function () {
+        state.growthExtraLines = Math.max(0, state.growthExtraLines - 1);
+        renderGrowthText();
+      });
+
+      document.querySelectorAll('[data-lh]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.growthLh = parseInt(btn.getAttribute('data-lh'), 10) || 24;
+          document.querySelectorAll('[data-lh]').forEach(function (b) {
+            b.classList.toggle('is-on', b === btn);
+          });
+          els.growthBox.style.lineHeight = state.growthLh + 'px';
+          refreshAll();
+        });
+      });
+
+      els.btnToggleGrowthSnap.addEventListener('click', function () {
+        state.growthSnap = !state.growthSnap;
+        els.driftSnap.checked = !state.growthSnap;
+        els.btnToggleGrowthSnap.classList.toggle('is-on', state.growthSnap);
+        els.btnToggleGrowthSnap.textContent = 'data-vr-snap: ' + (state.growthSnap ? 'ON' : 'OFF');
+        refreshAll();
+      });
+
+      els.growthBox.addEventListener('input', refreshAll);
+
+      // Drift Lab toggles
+      [els.driftBorders, els.driftLh, els.driftAspect].forEach(function (cb) {
+        cb.addEventListener('change', refreshAll);
+      });
+
+      els.driftSnap.addEventListener('change', function () {
+        state.growthSnap = !els.driftSnap.checked;
+        els.btnToggleGrowthSnap.classList.toggle('is-on', state.growthSnap);
+        els.btnToggleGrowthSnap.textContent = 'data-vr-snap: ' + (state.growthSnap ? 'ON' : 'OFF');
+        refreshAll();
+      });
+
+      // Scale token click-to-copy
+      els.scaleList.addEventListener('click', function (e) {
+        var row = e.target.closest('.scale-row');
+        if (!row) return;
+        var token = row.getAttribute('data-token');
+        copyText('var(' + token + ')', 'Скопійовано var(' + token + ')');
+      });
+
+      // Inspector pointer events
+      els.canvas.addEventListener('mousemove', function (e) {
+        if (!state.inspector || state.inspectorPinned) return;
+        inspectElement(e.target, e.clientX, e.clientY);
+      });
+
+      els.canvas.addEventListener('click', function (e) {
+        if (!state.inspector) return;
+        state.inspectorPinned = !state.inspectorPinned;
+        inspectElement(e.target, e.clientX, e.clientY);
+      });
+
+      function normalizeInputUrl(raw) {
+        var url = (raw || '').trim();
+        if (!url) return '';
+        if (url.startsWith('./') || url.startsWith('../') || url.startsWith('/')) {
+          return url;
+        }
+        if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(url)) {
+          return url;
+        }
+        if (url.startsWith('//')) {
+          return 'https:' + url;
+        }
+        if (/^[a-zA-Z0-9_-]+\.html([?#].*)?$/i.test(url)) {
+          return url;
+        }
+        return 'https://' + url;
+      }
+
+      function isExternalHttpUrl(url) {
+        if (!/^https?:\/\//i.test(url)) return false;
+        try {
+          var parsed = new URL(url, window.location.href);
+          return parsed.origin !== window.location.origin;
+        } catch (_) {
+          return true;
+        }
+      }
+
+      function buildIframeSrc(normalizedUrl) {
+        if (!normalizedUrl) return '';
+        if (isExternalHttpUrl(normalizedUrl)) {
+          if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+            return '/proxy?url=' + encodeURIComponent(normalizedUrl);
+          }
+          els.siteAuditNote.textContent =
+            'Для завантаження та адаптації зовнішніх сайтів запустіть сервер: python3 Vertical-rhytm/server.py';
+          if (els.btnOpenServer) {
+            els.btnOpenServer.hidden = false;
+            els.btnOpenServer.href = 'http://127.0.0.1:8090/Vertical-rhytm/?url=' + encodeURIComponent(normalizedUrl);
+          }
+          showToast('Запустіть server.py і відкрийте http://127.0.0.1:8090/');
+        }
+        return normalizedUrl;
+      }
+
+      function loadSiteUrl(rawUrl, opts) {
+        var normalized = normalizeInputUrl(rawUrl);
+        if (!normalized) {
+          els.siteUrlInput.focus();
+          return;
+        }
+        els.siteUrlInput.value = normalized;
+        if (state.mode !== 'site') {
+          setMode('site');
+        }
+        if (!opts || !opts.keepAutoLayout) {
+          state.siteAutoLayout = false;
+          if (els.btnAutoLayout) {
+            els.btnAutoLayout.classList.remove('is-active');
+            els.btnAutoLayout.setAttribute('aria-pressed', 'false');
+          }
+          resetAutoLayoutIframe();
+        }
+        els.siteOverlayAudit.innerHTML = '';
+        els.siteAuditNote.textContent = 'Loading page...';
+        els.siteFrame.src = buildIframeSrc(normalized);
+        if (typeof window.__vrAuditRender === 'function') window.__vrAuditRender();
+      }
+
+      els.btnLoadSite.addEventListener('click', function () {
+        loadSiteUrl(els.siteUrlInput.value);
+      });
+
+      els.siteUrlInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          loadSiteUrl(els.siteUrlInput.value);
+        }
+      });
+
+      window.addEventListener('message', function (e) {
+        if (!e.data || typeof e.data !== 'object') return;
+        if ((e.data.type === 'vr-proxy-nav' || e.data.type === 'vr-proxy-loaded') && e.data.url) {
+          els.siteUrlInput.value = e.data.url;
+          if (typeof window.__vrAuditRender === 'function') window.__vrAuditRender();
+        }
+      });
+
+      els.ctrlSiteOffset.addEventListener('input', function () {
+        state.siteOffsetY = parseInt(els.ctrlSiteOffset.value, 10) || 0;
+        applyTokens();
+      });
+
+      els.siteFrame.addEventListener('load', attachIframeHandlers);
+
+      els.btnAuditIframe.addEventListener('click', auditIframe);
+
+      if (els.btnAutoLayout) {
+        els.btnAutoLayout.addEventListener('click', function () {
+          state.siteAutoLayout = !state.siteAutoLayout;
+          els.btnAutoLayout.classList.toggle('is-active', state.siteAutoLayout);
+          els.btnAutoLayout.setAttribute('aria-pressed', String(state.siteAutoLayout));
+          if (state.siteAutoLayout) {
+            if (state.mode !== 'site') {
+              var target = els.siteUrlInput.value.trim() || els.sitePreset.value;
+              if (target && target !== 'custom') {
+                loadSiteUrl(target, { keepAutoLayout: true });
+                return;
+              }
+            }
+            applyAutoLayoutIframe();
+          } else {
+            resetAutoLayoutIframe();
+            auditIframe();
+            showToast('Адаптацію під VR скасовано');
+          }
+        });
+      }
+
+      if (els.btnCopyPatch) {
+        els.btnCopyPatch.addEventListener('click', function () {
+          if (!state.sitePatchCss) return;
+          copyText(state.sitePatchCss, 'VR CSS-патч скопійовано!');
+        });
+      }
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && state.inspector) {
+          exitInspector();
+          return;
+        }
+        if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'G' || e.key === 'g' || e.code === 'KeyG')) {
+          if (document.activeElement && document.activeElement.isContentEditable) return;
+          e.preventDefault();
+          state.showGrid = !state.showGrid;
+          els.btnGrid.classList.toggle('is-active', state.showGrid);
+          els.btnGrid.setAttribute('aria-pressed', String(state.showGrid));
+          applyTokens();
+        }
+      });
+
+      window.addEventListener('resize', refreshAll, { passive: true });
+
+      if (window.location.protocol === 'file:' && els.btnOpenServer) {
+        els.btnOpenServer.hidden = false;
+      }
+
+      var initialParams = new URLSearchParams(window.location.search);
+      var initialSiteUrl = initialParams.get('url');
+      if (initialSiteUrl) {
+        els.siteUrlInput.value = initialSiteUrl;
+        setMode('site');
+        loadSiteUrl(initialSiteUrl);
+      }
+
+      /* ── Audit Notes + Voice Dictation + Prompt Export (Theme Studio parity) ── */
+      (function initAuditNotes() {
+        var STORAGE_KEY = 'vr_studio_audit_notes_v1';
+        var btnAuditNotes = document.getElementById('btn-audit-notes');
+        var badge = document.getElementById('audit-notes-badge');
+        var drawer = document.getElementById('vr-audit-drawer');
+        var pinsLayer = document.getElementById('vr-audit-pins');
+        var composerEmpty = document.getElementById('audit-composer-empty');
+        var composer = document.getElementById('audit-composer');
+        var draftKind = document.getElementById('audit-draft-kind');
+        var draftTarget = document.getElementById('audit-draft-target');
+        var commentInput = document.getElementById('audit-comment-input');
+        var saveBtn = document.getElementById('audit-save-btn');
+        var cancelBtn = document.getElementById('audit-cancel-btn');
+        var listEl = document.getElementById('audit-list');
+        var countLbl = document.getElementById('audit-count-lbl');
+        var hideResolvedChk = document.getElementById('audit-hide-resolved');
+        var copyPromptBtn = document.getElementById('audit-copy-prompt-btn');
+        var previewPromptBtn = document.getElementById('audit-preview-prompt-btn');
+        var clearBtn = document.getElementById('audit-clear-btn');
+        var promptModal = document.getElementById('vr-prompt-modal');
+        var promptText = document.getElementById('vr-prompt-text');
+        var promptClose = document.getElementById('vr-prompt-close');
+        var promptCopy = document.getElementById('vr-prompt-copy');
+
+        var voiceBtn = document.getElementById('audit-voice-btn');
+        var voiceLbl = document.getElementById('audit-voice-lbl');
+        var voiceLangSel = document.getElementById('audit-voice-lang');
+        var voiceBar = document.getElementById('audit-voice-bar');
+        var voiceStatus = document.getElementById('audit-voice-status');
+
+        window.__vrAuditNotesActive = false;
+        window.__vrAuditTool = 'block';
+        var activeCat = 'Design';
+        var draft = null;
+        var notes = [];
+        try {
+          notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') || [];
+        } catch (_) { notes = []; }
+
+        function persist() {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(notes)); } catch (_) {}
+        }
+
+        function currentUrlKey() {
+          return (els.siteUrlInput && els.siteUrlInput.value.trim()) || 'default';
+        }
+
+        function getPageNotes() {
+          var key = currentUrlKey();
+          return notes.filter(function (n) { return n.url === key; });
+        }
+
+        function renderAll() {
+          var pageNotes = getPageNotes();
+          var openCount = pageNotes.filter(function (n) { return !n.resolved; }).length;
+          if (badge) {
+            badge.textContent = String(openCount);
+            badge.hidden = openCount === 0;
+          }
+          if (countLbl) {
+            countLbl.textContent = pageNotes.length + (pageNotes.length === 1 ? ' note' : ' notes');
+          }
+
+          var filtered = hideResolvedChk && hideResolvedChk.checked
+            ? pageNotes.filter(function (n) { return !n.resolved; })
+            : pageNotes;
+
+          if (listEl) {
+            listEl.innerHTML = filtered.map(function (n, idx) {
+              return (
+                '<div class="audit-item' + (n.resolved ? ' is-resolved' : '') + '" data-id="' + n.id + '">' +
+                  '<div class="audit-item-top">' +
+                    '<span class="audit-item-cat">' + (idx + 1) + '. ' + n.category + '</span>' +
+                    '<span>' + (n.kind === 'pin' ? '📍 Pin' : '🎯 Block') + '</span>' +
+                  '</div>' +
+                  '<div style="font:500 10px/1.3 ui-monospace,monospace;color:#c4b5fd;word-break:break-all;">' + n.selector + '</div>' +
+                  '<div class="audit-item-text">' + n.text.replace(/</g, '&lt;') + '</div>' +
+                  '<div class="audit-item-acts">' +
+                    '<button type="button" data-act="toggle">' + (n.resolved ? 'Reopen' : 'Resolve') + '</button>' +
+                    '<button type="button" data-act="delete">Delete</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('');
+          }
+
+          if (pinsLayer) {
+            pinsLayer.innerHTML = filtered.map(function (n, idx) {
+              if (typeof n.x !== 'number' || typeof n.y !== 'number') return '';
+              return (
+                '<div class="vr-audit-pin' + (n.resolved ? ' is-resolved' : '') + '" ' +
+                'style="left:' + n.x + 'px;top:' + n.y + 'px;" title="' + n.text.replace(/"/g, '&quot;') + '">' +
+                (idx + 1) + '</div>'
+              );
+            }).join('');
+          }
+        }
+        window.__vrAuditRender = renderAll;
+
+        function buildSelector(el) {
+          if (!el || !el.tagName) return 'body';
+          var s = el.tagName.toLowerCase();
+          if (el.id) return s + '#' + el.id;
+          if (typeof el.className === 'string' && el.className.trim()) {
+            var cls = el.className.trim().split(/\s+/).slice(0, 2);
+            if (cls.length) s += '.' + cls.join('.');
+          }
+          return s;
+        }
+
+        window.__vrAuditCaptureClick = function (e, doc, win) {
+          var scrollY = win ? win.scrollY : 0;
+          var scrollX = win ? win.scrollX : 0;
+          var x = Math.round(e.clientX + scrollX);
+          var y = Math.round(e.clientY + scrollY);
+          var el = e.target;
+          var sel = buildSelector(el);
+          var cs = win && el ? win.getComputedStyle(el) : null;
+          var stylesSummary = cs ? (
+            'font-size:' + cs.fontSize + '; line-height:' + cs.lineHeight +
+            '; padding:' + cs.paddingTop + ' ' + cs.paddingBottom +
+            '; margin:' + cs.marginTop + ' ' + cs.marginBottom
+          ) : '';
+
+          draft = {
+            kind: window.__vrAuditTool === 'pin' ? 'pin' : 'block',
+            selector: window.__vrAuditTool === 'pin' ? (sel + ' @ (' + x + 'px, ' + y + 'px)') : sel,
+            x: x,
+            y: y,
+            styles: stylesSummary
+          };
+          if (draftKind) draftKind.textContent = draft.kind === 'pin' ? 'Pin' : 'Block';
+          if (draftTarget) draftTarget.textContent = draft.selector;
+          if (composerEmpty) composerEmpty.hidden = true;
+          if (composer) composer.hidden = false;
+          if (commentInput) {
+            commentInput.value = '';
+            commentInput.focus();
+          }
+        };
+
+        if (btnAuditNotes) {
+          btnAuditNotes.addEventListener('click', function () {
+            window.__vrAuditNotesActive = !window.__vrAuditNotesActive;
+            btnAuditNotes.classList.toggle('is-active', window.__vrAuditNotesActive);
+            btnAuditNotes.setAttribute('aria-pressed', String(window.__vrAuditNotesActive));
+            if (drawer) drawer.hidden = !window.__vrAuditNotesActive;
+            if (window.__vrAuditNotesActive && state.mode !== 'site' && els.siteUrlInput.value.trim()) {
+              loadSiteUrl(els.siteUrlInput.value);
+            }
+            renderAll();
+          });
+        }
+
+        document.querySelectorAll('[data-audit-tool]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            window.__vrAuditTool = btn.getAttribute('data-audit-tool') || 'block';
+            document.querySelectorAll('[data-audit-tool]').forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-audit-cat]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeCat = btn.getAttribute('data-audit-cat') || 'Design';
+            document.querySelectorAll('[data-audit-cat]').forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+          });
+        });
+
+        function saveDraft() {
+          if (!draft || !commentInput) return;
+          var txt = commentInput.value.trim();
+          if (!txt) { commentInput.focus(); return; }
+          notes.push({
+            id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
+            url: currentUrlKey(),
+            kind: draft.kind,
+            selector: draft.selector,
+            x: draft.x,
+            y: draft.y,
+            styles: draft.styles,
+            category: activeCat,
+            text: txt,
+            resolved: false
+          });
+          persist();
+          draft = null;
+          if (composer) composer.hidden = true;
+          if (composerEmpty) composerEmpty.hidden = false;
+          renderAll();
+        }
+
+        if (saveBtn) saveBtn.addEventListener('click', saveDraft);
+        if (cancelBtn) {
+          cancelBtn.addEventListener('click', function () {
+            draft = null;
+            if (composer) composer.hidden = true;
+            if (composerEmpty) composerEmpty.hidden = false;
+          });
+        }
+        if (commentInput) {
+          commentInput.addEventListener('keydown', function (e) {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+              e.preventDefault();
+              saveDraft();
+            }
+          });
+        }
+
+        if (listEl) {
+          listEl.addEventListener('click', function (e) {
+            var item = e.target.closest('.audit-item');
+            if (!item) return;
+            var id = item.getAttribute('data-id');
+            var actBtn = e.target.closest('[data-act]');
+            if (actBtn) {
+              var act = actBtn.getAttribute('data-act');
+              if (act === 'toggle') {
+                notes.forEach(function (n) { if (n.id === id) n.resolved = !n.resolved; });
+              } else if (act === 'delete') {
+                notes = notes.filter(function (n) { return n.id !== id; });
+              }
+              persist();
+              renderAll();
+              return;
+            }
+            var found = notes.find(function (n) { return n.id === id; });
+            if (found && els.siteFrame && els.siteFrame.contentWindow && typeof found.y === 'number') {
+              try {
+                els.siteFrame.contentWindow.scrollTo({ top: Math.max(0, found.y - 160), behavior: 'smooth' });
+              } catch (_) {}
+            }
+          });
+        }
+
+        if (hideResolvedChk) hideResolvedChk.addEventListener('change', renderAll);
+
+        function buildAgentPrompt() {
+          var open = getPageNotes().filter(function (n) { return !n.resolved; });
+          if (!open.length) return 'No open audit notes for ' + currentUrlKey();
+          var lines = [
+            'Please apply the following UI / Vertical Rhythm audit fixes for: ' + currentUrlKey(),
+            'Grid preset: ' + state.preset + 'px (' + state.unit + '), Viewport: ' + state.vp + 'px',
+            ''
+          ];
+          open.forEach(function (n, i) {
+            lines.push((i + 1) + '. [' + n.category + '] ' + n.selector);
+            if (n.styles) lines.push('   Current styles: ' + n.styles);
+            lines.push('   Fix: ' + n.text);
+            lines.push('');
+          });
+          return lines.join('\n');
+        }
+
+        if (copyPromptBtn) {
+          copyPromptBtn.addEventListener('click', function () {
+            copyText(buildAgentPrompt(), 'Audit prompt copied!');
+          });
+        }
+        if (previewPromptBtn && promptModal && promptText) {
+          previewPromptBtn.addEventListener('click', function () {
+            promptText.value = buildAgentPrompt();
+            promptModal.hidden = false;
+          });
+        }
+        if (promptClose && promptModal) {
+          promptClose.addEventListener('click', function () { promptModal.hidden = true; });
+        }
+        if (promptCopy && promptText) {
+          promptCopy.addEventListener('click', function () {
+            copyText(promptText.value, 'Audit prompt copied!');
+          });
+        }
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            var key = currentUrlKey();
+            notes = notes.filter(function (n) { return n.url !== key; });
+            persist();
+            renderAll();
+            showToast('Audit notes cleared');
+          });
+        }
+
+        /* Voice Dictation: MediaRecorder -> /api/transcribe-audio with Web Speech API fallback */
+        var mediaRecorder = null;
+        var mediaStream = null;
+        var audioChunks = [];
+        var speechRec = null;
+        var isRecording = false;
+
+        function setVoiceUi(rec, msg) {
+          isRecording = Boolean(rec);
+          if (voiceBtn) voiceBtn.classList.toggle('is-recording', isRecording);
+          if (voiceLbl) voiceLbl.textContent = isRecording ? 'Stop' : 'Voice';
+          if (voiceBar) voiceBar.hidden = !isRecording && !msg;
+          if (voiceStatus && msg !== undefined) voiceStatus.textContent = msg;
+        }
+
+        function appendTranscript(txt) {
+          if (!txt || !commentInput) return;
+          var prev = commentInput.value || '';
+          commentInput.value = prev ? (/\s$/.test(prev) ? prev + txt : prev + ' ' + txt) : txt;
+          commentInput.focus();
+        }
+
+        function startSpeechFallback(lang) {
+          var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) {
+            setVoiceUi(false, 'Voice recognition is not supported in this browser.');
+            return;
+          }
+          speechRec = new SR();
+          speechRec.lang = lang;
+          speechRec.interimResults = false;
+          speechRec.continuous = true;
+          speechRec.onresult = function (ev) {
+            var out = '';
+            for (var i = ev.resultIndex; i < ev.results.length; i++) {
+              if (ev.results[i].isFinal) out += ev.results[i][0].transcript + ' ';
+            }
+            appendTranscript(out.trim());
+          };
+          speechRec.onerror = function () { setVoiceUi(false, 'Voice recognition error.'); };
+          speechRec.onend = function () { setVoiceUi(false, ''); };
+          speechRec.start();
+          setVoiceUi(true, 'Listening (' + lang + ')...');
+        }
+
+        function stopVoice() {
+          if (speechRec) {
+            try { speechRec.stop(); } catch (_) {}
+            speechRec = null;
+          }
+          if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            try { mediaRecorder.stop(); } catch (_) {}
+          }
+          if (mediaStream) {
+            try { mediaStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
+            mediaStream = null;
+          }
+        }
+
+        if (voiceBtn) {
+          voiceBtn.addEventListener('click', function () {
+            if (isRecording) {
+              stopVoice();
+              return;
+            }
+            var lang = (voiceLangSel && voiceLangSel.value) || 'en-US';
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+              startSpeechFallback(lang);
+              return;
+            }
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+              mediaStream = stream;
+              audioChunks = [];
+              mediaRecorder = new MediaRecorder(stream);
+              mediaRecorder.ondataavailable = function (ev) {
+                if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+              };
+              mediaRecorder.onstop = function () {
+                var blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                if (mediaStream) {
+                  mediaStream.getTracks().forEach(function (t) { t.stop(); });
+                  mediaStream = null;
+                }
+                setVoiceUi(false, 'Transcribing (' + lang + ')...');
+                var reader = new FileReader();
+                reader.onloadend = function () {
+                  var dataUrl = String(reader.result || '');
+                  var b64 = dataUrl.indexOf(',') !== -1 ? dataUrl.split(',')[1] : dataUrl;
+                  fetch('/api/transcribe-audio', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ audio_b64: b64, mimeType: blob.type || 'audio/webm', lang: lang })
+                  })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                      if (res && res.ok && res.text) {
+                        appendTranscript(res.text.trim());
+                        setVoiceUi(false, '');
+                      } else {
+                        setVoiceUi(false, (res && res.error) || 'Transcription failed');
+                      }
+                    })
+                    .catch(function () {
+                      setVoiceUi(false, 'Transcription service unavailable');
+                    });
+                };
+                reader.readAsDataURL(blob);
+              };
+              mediaRecorder.start();
+              setVoiceUi(true, 'Recording (' + lang + ')... Click Stop when done');
+            }).catch(function () {
+              startSpeechFallback(lang);
+            });
+          });
+        }
+
+        renderAll();
+      })();
+
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>
